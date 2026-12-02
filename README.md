@@ -11,6 +11,14 @@
 | `pages.json` | 固定ページの本文（ブロックエディタのまま） |
 | `customizer-settings.json` | 「外観 › カスタマイズ」の設定値（トップページの文章・画像URL・予約サイトURLなど） |
 | `menu-items.json` | ヘッダー／フッターのメニュー項目と階層 |
+| `site/` | 公開用の静的サイト（Simply Staticで書き出したHTML一式）。Cloudflare Pagesはこのフォルダを公開する |
+
+## 公開用サイト（`site/`）
+
+- Cloudflare Pages の設定：ビルドコマンドなし、**ビルド出力ディレクトリ `site`**
+- `main` ブランチが更新されると自動で公開される
+- 今は検索エンジンに出さない設定（各ページの `noindex`、`site/robots.txt`、`site/_headers`）。本番公開時にこの3つを外す
+- リンクと画像はドメインなしのパス（`/profile/` など）なので、どのドメインでもそのまま動く
 
 ## 含まれていないもの
 
