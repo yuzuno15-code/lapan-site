@@ -1,0 +1,9 @@
+{
+  // Cloudflare Workers の設定：site/ フォルダをそのまま公開する
+  "name": "lapan-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page"
+  }
+}
