@@ -20,6 +20,14 @@
 - 今は検索エンジンに出さない設定（各ページの `noindex`、`site/robots.txt`、`site/_headers`）。本番公開時にこの3つを外す
 - リンクと画像はドメインなしのパス（`/profile/` など）なので、どのドメインでもそのまま動く
 
+## note 連携
+
+- トップの「お知らせ」：note の最新記事3件を自動表示
+- 1dayレッスン（パン／お菓子）の「次回のメニュー」：各マガジンの最新記事1件を自動表示
+- 仕組み：`src/worker.js` が note の RSS を読んで `/note/feed.json` を返し、`site/note/note-widget.js` が表示する
+- note の ID・マガジンキーの変更は `src/worker.js` の先頭の設定だけ
+- note から取れなかったときは、HTML に書いてある元の内容がそのまま表示される
+
 ## 含まれていないもの
 
 - メディアライブラリにアップロードした写真の本体（`wordpress-export.xml` には画像のURLのみ）

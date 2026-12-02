@@ -1,0 +1,13 @@
+{
+  // Cloudflare Workers の設定
+  "name": "lapan-site",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // note 連携の JSON だけ Worker で処理し、それ以外は静的ファイルを直接返す
+    "run_worker_first": ["/note/*"]
+  }
+}
