@@ -37,9 +37,11 @@
     if (!cols) return;
     var img = cols.querySelector('.wp-block-image img');
     if (img) {
-      if (it.thumb) {
+      // note に見出し画像がないときは、メニューを選ばない共通の写真（data-default-img）を使う
+      var src = it.thumb || box.getAttribute('data-default-img');
+      if (src) {
         img.removeAttribute('srcset'); img.removeAttribute('sizes');
-        img.src = it.thumb;
+        img.src = src;
       }
       img.alt = it.title;
     }
