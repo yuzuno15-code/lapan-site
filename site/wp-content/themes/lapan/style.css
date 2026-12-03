@@ -1018,10 +1018,9 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
 @media (max-width:781px){ .lp-flow-banner > .wp-block-column{aspect-ratio:2 / 1 !important} .lp-flow-banner .lp-link-ja{font-size:17px !important;letter-spacing:.04em !important} }
 @media (max-width:380px){ .lp-flow-banner .lp-link-ja{font-size:15px !important;letter-spacing:.02em !important} .lp-flow-banner > .wp-block-column{aspect-ratio:16 / 9 !important} }
 
-/* トップ：コンセプトの写真（PC）。少し縦長にして、講師ページの写真と同じく
-   スクロールしても画面に残し、文章だけが流れるようにする */
+/* トップ：コンセプトの写真（PC）。少し縦長にする */
 @media (min-width:769px){
-  #concept .media__img{aspect-ratio:3/4;position:sticky;top:96px}
+  #concept .media__img{aspect-ratio:3/4}
 }
 
 /* オーダーメイド（パン）：価格を出さないメニューも、行ごとに点線で区切る */
