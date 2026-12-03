@@ -69,7 +69,11 @@
   // 下層ページの本文（読む文章が多いページ＝lp-calm は本文を動かさない）
   if(!document.body.classList.contains('lp-calm')){document.querySelectorAll('.page-content,.entry__body').forEach(mark);}
   // TOPページ
-  document.querySelectorAll('.media__img,.course__img').forEach(function(el){add(el,'fx-img');});
+  document.querySelectorAll('.media__img,.course__img').forEach(function(el){
+    // コンセプトの写真は講師ページの写真と同じく、下からふわっと表示
+    if(el.closest('#concept')){add(el,'fx-up');return;}
+    add(el,'fx-img');
+  });
   document.querySelectorAll('.course__name,.media__body,.course__body').forEach(function(el){add(el,'fx-up',el.matches('.course__body,.media__body')?1:0);});
   document.querySelectorAll('.info__inner > :not(.ttl),.access__inner > :not(.ttl),.ig__icon').forEach(function(el,i){add(el,'fx-up');});
   // ページ下のご予約
