@@ -1017,3 +1017,10 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
 .lp-flow-banner > .wp-block-column{aspect-ratio:4 / 1 !important}
 @media (max-width:781px){ .lp-flow-banner > .wp-block-column{aspect-ratio:2 / 1 !important} .lp-flow-banner .lp-link-ja{font-size:17px !important;letter-spacing:.04em !important} }
 @media (max-width:380px){ .lp-flow-banner .lp-link-ja{font-size:15px !important;letter-spacing:.02em !important} .lp-flow-banner > .wp-block-column{aspect-ratio:16 / 9 !important} }
+
+/* トップ：コンセプトの写真を、隣の文章と同じ高さまで伸ばす（PC） */
+@media (min-width:769px){
+  #concept .media--top{align-items:stretch}
+  #concept .media__img{aspect-ratio:auto;position:relative;min-height:480px}
+  #concept .media__img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+}

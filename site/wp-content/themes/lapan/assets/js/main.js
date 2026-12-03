@@ -69,8 +69,12 @@
   // 下層ページの本文（読む文章が多いページ＝lp-calm は本文を動かさない）
   if(!document.body.classList.contains('lp-calm')){document.querySelectorAll('.page-content,.entry__body').forEach(mark);}
   // TOPページ
-  document.querySelectorAll('.media__img,.course__img').forEach(function(el){add(el,'fx-img');});
-  document.querySelectorAll('.course__name,.media__body,.course__body').forEach(function(el){add(el,'fx-up',el.matches('.course__body,.media__body')?1:0);});
+  document.querySelectorAll('.media__img,.course__img').forEach(function(el){if(el.closest('#concept')){return;}add(el,'fx-img');});
+  document.querySelectorAll('.course__name,.media__body,.course__body').forEach(function(el){
+    // コンセプトは写真を動かさず、講師ページと同じく文章を1段落ずつ表示
+    if(el.closest('#concept')&&el.matches('.media__body')){Array.prototype.slice.call(el.children).forEach(function(c){add(c,'fx-up');});return;}
+    add(el,'fx-up',el.matches('.course__body,.media__body')?1:0);
+  });
   document.querySelectorAll('.info__inner > :not(.ttl),.access__inner > :not(.ttl),.ig__icon').forEach(function(el,i){add(el,'fx-up');});
   // ページ下のご予約
   document.querySelectorAll('.cta__ttl,.cta__txt,.cta__btns,.cta__sub').forEach(function(el,i){add(el,'fx-up',i);});
