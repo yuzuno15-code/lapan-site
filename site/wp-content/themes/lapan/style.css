@@ -1023,3 +1023,6 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
 @media (min-width:769px){
   #concept .media__img{aspect-ratio:3/4;position:sticky;top:96px}
 }
+
+/* オーダーメイド（パン）：価格を出さないメニューも、行ごとに点線で区切る */
+.lp-menu-card .lp-menu-item:not(:has(.lp-price)){border-bottom:1px dotted rgba(58,54,48,.25)}
