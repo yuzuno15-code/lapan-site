@@ -124,6 +124,9 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 .lp-mk-scenes{display:grid;grid-template-columns:1fr 1fr;column-gap:2em}
 @media(max-width:600px){.lp-mk-scenes{grid-template-columns:1fr}}
 .lp-line + .lp-table{margin-top:0}
+.page-content > .lp-mk-hero{max-width:calc(880px + var(--gutter) * 2)}
+.lp-mk-hero img{width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;border-radius:var(--radius)}
+.lp-mk-hero + *{margin-top:clamp(72px,9vw,120px)}
 .lp-mk-panel .lp-line{margin-top:0;color:inherit}
 .lp-mk-panel .lp-line + .lp-prose{margin-top:clamp(28px,4vw,44px)}
 .page-content .lp-mk-panel > .wp-block-group__inner-container > .lp-prose{max-width:calc(800px + var(--gutter) * 2)}
@@ -182,7 +185,7 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 		    <h1 class="page-head__title">モクテルマイスター<sup>®</sup>講座</h1>
 		  </div>
   <div class="page-content">
-<figure class="wp-block-image alignfull size-large lp-hero"><img fetchpriority="high" decoding="async" width="2560" height="1707" src="/wp-content/uploads/2026/12/mocktail-scaled.jpg" alt="グラスに注がれた色とりどりのモクテル"></figure>
+<figure class="wp-block-image size-large lp-mk-hero"><img fetchpriority="high" decoding="async" width="2560" height="1707" src="/wp-content/uploads/2026/12/mocktail-scaled.jpg" alt="グラスに注がれた色とりどりのモクテル"></figure>
 
 <h2 class="wp-block-heading lp-line"><span class="lp-line-txt">グラスひとつで、食卓は華やぐ。</span></h2>
 
