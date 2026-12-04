@@ -112,26 +112,18 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 </style>
 
 <style id="lp-mocktail-css">
-.lp-mk-center{text-align:center}
-.lp-mk-lead{font-size:clamp(16px,1.8vw,18px);letter-spacing:.1em}
-.lp-mk-small,.lp-mk-note{display:block;font-size:12.5px;line-height:1.9;opacity:.75;letter-spacing:.04em}
-.lp-mk-small{text-align:center}
-.lp-prose .lp-mk-ticks{list-style:none;padding:0;margin:2em 0}
-.lp-mk-ticks li{position:relative;padding-left:1.8em;line-height:2}
-.lp-mk-ticks li+li{margin-top:.4em}
-.lp-mk-ticks li::before{content:"";position:absolute;left:.3em;top:.8em;width:8px;height:8px;border-radius:50%;background:var(--green);opacity:.8}
+/* モクテルページ専用：テーマにない部品（リスト・注記）だけを定義。文字サイズ・余白はテーマに合わせる */
+.lp-mk-note{display:block;font-size:13px;color:var(--brown);margin-top:4px}
+.lp-prose .lp-mk-ticks{list-style:none;padding:0;margin:1.6em 0 0}
+.lp-prose .lp-mk-ticks + p{margin-top:1.6em}
+.lp-mk-ticks li{position:relative;padding-left:1.6em}
+.lp-mk-ticks li::before{content:"";position:absolute;left:.2em;top:.95em;width:7px;height:7px;border-radius:50%;background:var(--green)}
 .lp-panel .lp-mk-ticks li::before{background:#fff}
-.lp-prose .lp-bar{margin:2.6em 0 0}
-.lp-mk-scenes{display:grid;grid-template-columns:1fr 1fr;gap:.4em 2em}
-.lp-mk-scenes li+li{margin-top:0}
+.lp-prose .lp-bar{margin:clamp(48px,6vw,72px) 0 0}
+.lp-prose .lp-bar + .lp-mk-ticks{margin-top:24px}
+.lp-mk-scenes{display:grid;grid-template-columns:1fr 1fr;column-gap:2em}
 @media(max-width:600px){.lp-mk-scenes{grid-template-columns:1fr}}
-.lp-mk-points + .lp-btns{margin-top:clamp(32px,5vw,48px);justify-content:center}
-.lp-mk-flow .lp-step{padding:clamp(20px,3vw,28px) clamp(24px,4vw,36px)}
-.lp-mk-flow .lp-step + .lp-step{margin-top:14px}
-.lp-mk-flow .lp-step-num{font-size:20px}
-.lp-mk-panel{margin-top:0}
-.lp-prof .lp-more{margin-top:2em}
-.page-content > .lp-faq-list{margin-left:auto;margin-right:auto}
+.lp-line + .lp-table,.lp-line + .lp-panel{margin-top:0}
 </style>
 </head>
 <body class="wp-singular page-template-default page page-id-378 wp-embed-responsive wp-theme-lapan">
@@ -190,8 +182,8 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 
 <h2 class="wp-block-heading lp-line"><span class="lp-line-txt">グラスひとつで、食卓は華やぐ。</span></h2>
 
-<div class="wp-block-group lp-prose lp-mk-center"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
-<p class="lp-mk-lead wp-block-paragraph">お酒を使わないカクテル、モクテル。<br>果実やハーブを重ねて、色と香りを整えていくと、<br>いつもの食卓が、少しだけ特別な場所になります。</p>
+<div class="wp-block-group lp-prose"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
+<p class="wp-block-paragraph">お酒を使わないカクテル、モクテル。<br>果実やハーブを重ねて、色と香りを整えていくと、<br>いつもの食卓が、少しだけ特別な場所になります。</p>
 <p class="wp-block-paragraph">La・Panはモクテルマイスター協会の認定校として、<br>この講座を<strong>対面</strong>でお伝えしています。</p>
 </div></div>
 
@@ -204,19 +196,19 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 
 <h2 class="wp-block-heading lp-line"><span class="lp-line-txt">La・Panのモクテルマイスター<sup>®</sup>講座について</span></h2>
 
-<div class="wp-block-group lp-steps lp-mk-points"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
+<div class="wp-block-group lp-steps"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
 <div class="wp-block-group lp-step"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
-<p class="lp-step-num wp-block-paragraph">POINT 01</p>
+<p class="lp-step-num wp-block-paragraph">01</p>
 <h3 class="wp-block-heading lp-step-ttl">鹿児島で唯一、対面で学べる講座</h3>
 <p class="wp-block-paragraph">全国にはオンラインで学べる認定校もあります。La・Panは、隣で一緒に手を動かす対面の時間を選びました。鹿児島で対面で受けられるのはLa・Panだけです。</p>
 </div></div>
 <div class="wp-block-group lp-step"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
-<p class="lp-step-num wp-block-paragraph">POINT 02</p>
+<p class="lp-step-num wp-block-paragraph">02</p>
 <h3 class="wp-block-heading lp-step-ttl">1日で完結、所要時間は約2時間</h3>
 <p class="wp-block-paragraph">何度も通う必要はありません。お仕事や子育ての合間でも受けていただけます。遠方の方もご予定を合わせやすい一日完結型です。</p>
 </div></div>
 <div class="wp-block-group lp-step"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
-<p class="lp-step-num wp-block-paragraph">POINT 03</p>
+<p class="lp-step-num wp-block-paragraph">03</p>
 <h3 class="wp-block-heading lp-step-ttl">取得後は、あなたが教えられます</h3>
 <p class="wp-block-paragraph">ディプロマ取得後は、ご自身のサロンや教室で認定講座を開けます。年会費や認定校登録料はかかりません。</p>
 </div></div>
@@ -250,7 +242,7 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 <p class="wp-block-paragraph">そのうえでLa・Panは、対面でお伝えすることを選びました。</p>
 <p class="wp-block-paragraph">氷の音、グラスの重さ、注ぐ速さ、香りの立ち方。隣で一緒に手を動かすと、お伝えできることが少しだけ増えるからです。同じレシピでも、注ぎ方ひとつで色の層は変わります。その場で味をみて、「もう少しゆっくり」とお話しできる時間を大切にしています。</p>
 <p class="wp-block-paragraph">鹿児島県内で対面の講座をひらいているのは、現在La・Panだけです。1日で完結しますので、遠方の方もご予定を合わせてお越しいただけます。</p>
-<p class="lp-mk-small wp-block-paragraph">※2026年12月時点・モクテルマイスター協会 認定校一覧より</p>
+<p class="lp-menu-foot wp-block-paragraph">※2026年12月時点・モクテルマイスター協会 認定校一覧より</p>
 </div></div>
 
 <h2 class="wp-block-heading lp-line"><span class="lp-line-txt">講座で学べること</span></h2>
@@ -269,7 +261,7 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 
 <h2 class="wp-block-heading lp-line"><span class="lp-line-txt">お申込みから当日までの流れ</span></h2>
 
-<div class="wp-block-group lp-steps lp-mk-flow"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
+<div class="wp-block-group lp-steps"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
 <div class="wp-block-group lp-step"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
 <p class="lp-step-num wp-block-paragraph">01</p>
 <h3 class="wp-block-heading lp-step-ttl">LINEからお問合せ</h3>
