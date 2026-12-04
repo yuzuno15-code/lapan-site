@@ -123,7 +123,10 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 .lp-prose .lp-bar + .lp-mk-ticks{margin-top:24px}
 .lp-mk-scenes{display:grid;grid-template-columns:1fr 1fr;column-gap:2em}
 @media(max-width:600px){.lp-mk-scenes{grid-template-columns:1fr}}
-.lp-line + .lp-table,.lp-line + .lp-panel{margin-top:0}
+.lp-line + .lp-table{margin-top:0}
+.lp-mk-panel .lp-line{margin-top:0;color:inherit}
+.lp-mk-panel .lp-line + .lp-prose{margin-top:clamp(28px,4vw,44px)}
+.page-content .lp-mk-panel > .wp-block-group__inner-container > .lp-prose{max-width:calc(800px + var(--gutter) * 2)}
 </style>
 </head>
 <body class="wp-singular page-template-default page page-id-378 wp-embed-responsive wp-theme-lapan">
@@ -294,9 +297,8 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 </div></div>
 </div></div>
 
-<h2 class="wp-block-heading lp-line"><span class="lp-line-txt">ディプロマ取得後は、<br class="sp-only">認定校として開講できます</span></h2>
-
 <div class="wp-block-group alignfull lp-panel lp-mk-panel"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
+<h2 class="wp-block-heading lp-line"><span class="lp-line-txt">ディプロマ取得後は、<br class="sp-only">認定校として開講できます</span></h2>
 <div class="wp-block-group lp-prose"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
 <p class="wp-block-paragraph">モクテルマイスターディプロマを取得されたあとは、ご自身のサロンや教室で、認定講座を開いていただけます。</p>
 <ul class="lp-mk-ticks"><li>レッスンのカテゴリーをひとつ増やしたい</li><li>今すぐではなくても、いつか開講してみたい</li><li>モクテルの楽しみ方を広めたい</li></ul>
