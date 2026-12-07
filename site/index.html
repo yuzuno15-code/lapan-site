@@ -124,8 +124,10 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 <main>
 
   <section class="hero hero--video">
-    <video class="hero__video" autoplay muted loop playsinline preload="metadata" poster="/wp-content/uploads/2026/12/top-hero-poster.jpg" aria-hidden="true" data-src-sp="/wp-content/uploads/2026/12/top-hero-sp.mp4" data-src-pc="/wp-content/uploads/2026/12/top-hero.mp4"></video>
-    <script>(function(){var v=document.querySelector('.hero__video');if(!v)return;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');return;}v.src=window.matchMedia('(max-width: 768px)').matches?v.dataset.srcSp:v.dataset.srcPc;var p=v.play();if(p&&p.catch)p.catch(function(){});})();</script>
+    <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="/wp-content/uploads/2026/12/top-hero-poster.jpg" aria-hidden="true">
+      <source src="/wp-content/uploads/2026/12/top-hero.mp4" type="video/mp4">
+    </video>
+    <script>(function(){var v=document.querySelector('.hero__video');if(!v)return;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause();return;}var p=v.play();if(p&&p.catch)p.catch(function(){});})();</script>
   </section>
 
   <section class="section" id="concept">
