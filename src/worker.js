@@ -27,7 +27,8 @@ export default {
 
 async function handleFeed(request, ctx) {
   const cache = caches.default;
-  const cacheKey = new Request(new URL('/note/feed.json', request.url).toString());
+  // 設定（ID・マガジン）を変えたら古いキャッシュを使わないよう、キーに設定を含める
+  const cacheKey = new Request(new URL(`/note/feed.json?u=${NOTE_USER}&b=${BREAD_MAG_KEY}&s=${SWEETS_MAG_KEY}`, request.url).toString());
   const hit = await cache.match(cacheKey);
   if (hit) return hit;
 
