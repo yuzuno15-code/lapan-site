@@ -369,13 +369,16 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 .lp-past.is-open .lp-cards--more{display:flex!important}
 .lp-card-empty{visibility:hidden}
 .lp-more-wrap{text-align:center;margin-top:clamp(24px,3vw,36px)}
-.lp-more-btn{font:inherit;font-size:14px;letter-spacing:.12em;color:#3a3630;background:#f7f3ee;border:1px solid #d9cfc3;border-radius:999px;padding:14px 40px;min-height:44px;cursor:pointer;transition:background .2s}
-.lp-more-btn:hover{background:#efe7dd}
+.lp-more-btn{font:inherit;font-size:13px;letter-spacing:.14em;color:#3a3630;background:none;border:0;padding:4px 8px;display:inline-flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer}
+.lp-more-ic{width:44px;height:44px;border-radius:50%;background:var(--green);display:grid;place-items:center;transition:transform .3s,background .2s}
+.lp-more-ic::before{content:"";width:9px;height:9px;border-right:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:translateY(-2px) rotate(45deg)}
+.lp-more-btn:hover .lp-more-ic{background:#6c8274}
+.lp-more-btn[aria-expanded="true"] .lp-more-ic{transform:rotate(180deg)}
 .lp-more-btn:focus-visible{outline:2px solid #3a3630;outline-offset:3px}
 @media(max-width:781px){.lp-past.is-open .lp-cards--more{flex-wrap:wrap!important}.lp-card-empty{display:none!important}}
 </style>
-<div class="lp-more-wrap"><button type="button" class="lp-more-btn" aria-expanded="false">もっと見る</button></div>
-<script>{const b=document.querySelector('.lp-more-btn');if(b){b.addEventListener('click',()=>{const p=b.closest('.lp-past');const o=p.classList.toggle('is-open');b.textContent=o?'閉じる':'もっと見る';b.setAttribute('aria-expanded',String(o));if(!o)p.scrollIntoView({behavior:'smooth',block:'start'});});}}</script>
+<div class="lp-more-wrap"><button type="button" class="lp-more-btn" aria-expanded="false"><span class="lp-more-ic" aria-hidden="true"></span><span class="lp-more-l">もっと見る</span></button></div>
+<script>{const b=document.querySelector('.lp-more-btn');if(b){b.addEventListener('click',()=>{const p=b.closest('.lp-past');const o=p.classList.toggle('is-open');b.querySelector('.lp-more-l').textContent=o?'閉じる':'もっと見る';b.setAttribute('aria-expanded',String(o));if(!o)p.scrollIntoView({behavior:'smooth',block:'start'});});}}</script>
 
 </div></div>
 
