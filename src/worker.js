@@ -8,9 +8,9 @@
  *
  * ▼ 設定はここだけ ▼
  */
-const NOTE_USER = 'hajimaru_test';     // note.com/○○○ の ○○○ 部分
-const BREAD_MAG_KEY = 'mf60d701c338e'; // パン用マガジン   note.com/○○○/m/△△△ の △△△
-const SWEETS_MAG_KEY = 'me2847532aac2'; // お菓子用マガジン note.com/○○○/m/△△△ の △△△
+const NOTE_USER = 'haru1867';         // note.com/○○○ の ○○○ 部分
+const BREAD_MAG_KEY = 'mc1e3b5ddf4b5'; // パン用マガジン   note.com/○○○/m/△△△ の △△△
+const SWEETS_MAG_KEY = 'm9397247ee0ae'; // お菓子用マガジン note.com/○○○/m/△△△ の △△△
 const NEWS_LIMIT = 3;                  // 新着の表示件数
 const CACHE_MINUTES = 30;              // note へ取りに行く間隔（分）
 /* ▲ 設定ここまで ▲ */

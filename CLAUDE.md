@@ -22,7 +22,7 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 | `site/wp-content/themes/lapan/style.css` | 全ページ共通の CSS |
 | `site/wp-content/themes/lapan/assets/js/main.js` | スクロールアニメーション・スライダー・メニュー |
 | `site/wp-content/uploads/2026/MM/` | 画像。新しい画像は `2026/12/` に横1200px程度・JPEG品質82前後で置く |
-| `site/note/note-widget.js` + `src/worker.js` | note の記事を自動表示（トップのお知らせ、1dayパン／お菓子の「次回のメニュー」）。note のID・マガジンは `src/worker.js` 先頭 |
+| `site/note/note-widget.js` + `src/worker.js` | note の記事を自動表示（トップのお知らせ、1dayパン／お菓子の「次回のメニュー」）。note のID（`haru1867`）・マガジン（パン `mc1e3b5ddf4b5`／お菓子 `m9397247ee0ae`）は `src/worker.js` 先頭 |
 | `wrangler.jsonc` | Workers 設定（assets=site、`/note/*` だけ Worker を通す） |
 | その他（`pages.json`, `wordpress-export.xml` など） | 11/30 時点の WordPress バックアップ。サイトには使わない |
 
@@ -78,7 +78,6 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 ## 残っている課題
 
 - 1dayお菓子「これまでのレッスンメニュー」のマドレーヌが DUMMY IMAGE のまま
-- note のアカウントがテスト用（`hajimaru_test`）。本番は櫛間さんのアカウント（`haru1867` と思われる）に切り替え、マガジンIDも更新
 - オーダーメイドパンのメニュー名の一部（チョコマーブル、クリームパン、コーンチーズパン）は写真からの推測。櫛間さんに確認
 - モクテルページのメイン画像・講師写真はトップ／講師ページの流用
 - 本番ドメイン決定後：noindex 解除、OGP・canonical をドメイン付きに
