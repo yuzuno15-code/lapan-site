@@ -69,9 +69,9 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 }
 </style>
 <style id="lp-hero-video-css">
-.hero--video{position:relative;background:#f3ede4 url("/wp-content/uploads/2026/12/top-hero-poster.jpg") center/cover no-repeat}
-.hero__video{display:block;width:100%;height:min(clamp(300px,52vw,520px),70vh);object-fit:cover}
-@media (min-width:769px){.hero__video{height:auto;aspect-ratio:16/9}}
+.hero--video{position:relative;background:none;padding:clamp(8px,1.5vw,16px) clamp(16px,4vw,48px) 0}
+.hero__video{display:block;width:100%;height:min(clamp(240px,62vw,320px),60vh);object-fit:cover;object-position:50% 35%;border-radius:var(--radius);background:#f3ede4}
+@media (min-width:769px){.hero__video{height:auto;aspect-ratio:2/1;max-height:calc(100vh - 160px)}}
 </style>
 </head>
 <body class="home blog wp-embed-responsive wp-theme-lapan">
