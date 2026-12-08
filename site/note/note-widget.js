@@ -67,7 +67,7 @@
     var found = Object.keys(boxes).filter(function (id) { return document.getElementById(id); });
     if (!newsList && !found.length) return;
 
-    fetch(FEED_URL)
+    fetch(FEED_URL, { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (data) {
         if (newsList) renderNews(newsList, data.news || []);

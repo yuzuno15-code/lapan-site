@@ -46,7 +46,7 @@ async function handleFeed(request, ctx) {
   const res = new Response(JSON.stringify(data), {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': `public, max-age=${CACHE_MINUTES * 60}`,
+      'Cache-Control': `public, max-age=0, s-maxage=${CACHE_MINUTES * 60}`,
     },
   });
   ctx.waitUntil(cache.put(cacheKey, res.clone()));
