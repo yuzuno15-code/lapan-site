@@ -611,7 +611,7 @@ p{margin:0}
 
 /* wide image / hero */
 .wp-block-image.lp-wide img{aspect-ratio:16/7;object-fit:cover}
-.wp-block-image.lp-hero img{height:clamp(200px,26vw,340px)!important;object-fit:cover;border-radius:0}
+.wp-block-image.lp-hero img{height:min(clamp(220px,42vw,560px),65vh)!important;object-fit:cover;border-radius:0}
 
 /* lesson links */
 .wp-block-columns.lp-links{gap:clamp(14px,2.4vw,28px)!important}
