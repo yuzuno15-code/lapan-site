@@ -1111,3 +1111,18 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
   .wp-block-columns.lp-cards > .wp-block-column{flex:0 0 calc(50% - 8px)!important;max-width:calc(50% - 8px)}
   .lp-menu-grid > .wp-block-group__inner-container{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* 予約の流れ STEPカード（タブレット縦 600〜900px）：1列の横長カード。左に番号・タイトル・説明、右に画像 */
+@media (min-width:600px) and (max-width:900px){
+  .wp-block-columns.lp-scards:not(.lp-band *){flex-direction:column!important;flex-wrap:nowrap!important;gap:14px!important}
+  .wp-block-columns.lp-scards:not(.lp-band *) > .wp-block-column{flex:0 0 auto!important;max-width:100%!important;width:100%;text-align:left;padding:24px 26px!important}
+  .wp-block-columns.lp-scards:not(.lp-band *) > .wp-block-column:has(> .wp-block-image){display:grid!important;grid-template-columns:minmax(0,1fr) 200px;column-gap:24px;align-items:start}
+  .wp-block-columns.lp-scards:not(.lp-band *) > .wp-block-column:has(> .wp-block-image) > *{grid-column:1}
+  .wp-block-columns.lp-scards:not(.lp-band *) > .wp-block-column:has(> .wp-block-image) > .wp-block-image{grid-column:2;grid-row:1 / span 8;margin:0!important}
+  .lp-scards :is(.lp-scard-num,.lp-scard-ttl){text-align:left!important;min-height:0!important;display:block!important}
+  .lp-scards .lp-scard-ttl{margin:4px 0 10px!important}
+  .wp-block-columns.lp-scards:not(.lp-band *) .lp-btns{flex-direction:column;align-items:flex-start;justify-content:flex-start;padding-top:14px}
+  .wp-block-columns.lp-scards:not(.lp-band *) .lp-btns .wp-block-button{width:auto!important}
+  /* クレジットカードの場合：枠をカードと同じ幅に、中の説明カードも左揃え */
+  .page-content > .lp-band{max-width:560px!important;margin-inline:auto!important;padding-inline:20px!important}
+  .lp-band .wp-block-columns.lp-scards > .wp-block-column:first-child{text-align:left;padding:24px 26px!important}
+}
