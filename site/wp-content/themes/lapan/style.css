@@ -1146,3 +1146,7 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
   .media__img img{object-position:50% 50%}
   #profile .media__img img{object-position:50% 25%}
 }
+/* 講師・モクテル（タブレット縦 600〜900px）：講師写真を TOP と同じ 4:3 に（幅は本文と同じ560px、顔が切れないよう上寄り） */
+@media (min-width:600px) and (max-width:900px){
+  .wp-block-columns.lp-prof .wp-block-image img{aspect-ratio:4/3;width:100%;height:auto;object-fit:cover;object-position:50% 25%}
+}
