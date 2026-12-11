@@ -1150,3 +1150,9 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
 @media (min-width:600px) and (max-width:900px){
   .wp-block-columns.lp-prof .wp-block-image img{aspect-ratio:4/3;width:100%;height:auto;object-fit:cover;object-position:50% 25%}
 }
+/* レッスンの流れ（タブレット縦 600〜900px）：文章と写真の横並びをやめ、スマホと同じ「文章→写真」の縦並びに。写真は 3:2 */
+@media (min-width:600px) and (max-width:900px){
+  .wp-block-columns.lp-flow-step{flex-direction:column!important;flex-wrap:nowrap!important;gap:20px!important}
+  .wp-block-columns.lp-flow-step > .wp-block-column{flex:0 0 auto!important;width:100%;max-width:100%!important}
+  .lp-flow-step .wp-block-image img{aspect-ratio:3/2;width:100%;height:auto}
+}
