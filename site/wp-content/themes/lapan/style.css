@@ -1156,3 +1156,10 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
   .wp-block-columns.lp-flow-step > .wp-block-column{flex:0 0 auto!important;width:100%;max-width:100%!important}
   .lp-flow-step .wp-block-image img{aspect-ratio:3/2;width:100%;height:auto}
 }
+/* 講師ページのリンクカード（タブレット縦 600〜900px）：2列に（1枚 約270px・16:9） */
+@media (min-width:600px) and (max-width:900px){
+  .wp-block-columns.lp-links:not(.lp-flow-banner){flex-wrap:nowrap!important;gap:16px!important}
+  .wp-block-columns.lp-links:not(.lp-flow-banner) > .wp-block-column{flex:1 1 0!important;max-width:none!important;width:auto;aspect-ratio:16/9}
+  .wp-block-columns.lp-links:not(.lp-flow-banner) .lp-link-ja{font-size:17px;letter-spacing:.06em}
+  .wp-block-columns.lp-links:not(.lp-flow-banner) .lp-link-arrow{width:32px;height:32px;right:12px;bottom:12px}
+}
