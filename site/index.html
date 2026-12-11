@@ -73,6 +73,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 .hero__video{display:block;width:100%;height:min(clamp(240px,62vw,320px),60vh);object-fit:cover;object-position:50% 20%;border-radius:var(--radius);background:#f3ede4}
 .hero__frame{position:relative;max-width:1600px;margin:0 auto}
 @media (min-width:769px){.hero__video{height:auto;aspect-ratio:2/1}}
+@media (max-width:599px){.hero__video{height:auto;aspect-ratio:4/5;object-position:50% 50%}}
 .hero-scroll{position:absolute;left:50%;bottom:clamp(14px,2.4vw,28px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:11px;letter-spacing:.24em;text-shadow:0 1px 6px rgba(0,0,0,.35);opacity:.92}
 .hero-scroll__line{position:relative;width:1px;height:clamp(32px,4vw,48px);background:rgba(255,255,255,.45);overflow:hidden;border-radius:1px}
 .hero-scroll__line::after{content:"";position:absolute;left:-2px;top:-6px;width:5px;height:5px;border-radius:50%;background:#fff;animation:lp-scroll-dot 2.4s ease-in-out infinite}
