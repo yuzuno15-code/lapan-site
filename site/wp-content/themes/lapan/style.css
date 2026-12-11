@@ -1055,3 +1055,18 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
 @media (prefers-reduced-motion:reduce){
   .hero-band__lockup,.hero-band__rabbit,.hero-band__wordmark,.hero-band__tagline{animation:none}
 }
+
+/* 写真の比率をどの画面幅でもそろえる（v2.9.33）：料理=3:2、人物・雰囲気=4:5、リンク=16:9 */
+.course--row .course__img{aspect-ratio:3/2}
+.media__img,.media--wide .media__img,#concept .media__img{aspect-ratio:4/5}
+@media (min-width:769px) and (max-width:1100px){
+  .course--row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media (max-width:768px){
+  .course--row .course__img{aspect-ratio:3/2}
+  .media__img,.media--wide .media__img{width:100%;max-width:420px;justify-self:center;margin-inline:auto}
+  .lp-links > .wp-block-column{aspect-ratio:16/9}
+}
+@media (max-width:480px){
+  .lp-links > .wp-block-column{aspect-ratio:5/2}
+}
