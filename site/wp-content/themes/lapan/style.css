@@ -1093,6 +1093,10 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
   .page-content > :not(.alignfull):not(.lp-slider):not(.lp-scards):not(.lp-band):not(.lp-cards),
   .page-content .alignfull > .wp-block-group__inner-container > :not(.alignfull):not(.lp-slider):not(.lp-scards):not(.lp-band):not(.lp-cards){max-width:560px;margin-inline:auto!important;padding-inline:0!important;box-sizing:border-box}
   .page-content .lp-bar:not(.alignfull):not(.lp-slider):not(.lp-scards):not(.lp-band):not(.lp-cards):not(.lp-x){padding-left:16px!important}
+  /* 小見出しの縦線：文字の余白（16px）に合わせて見出しの左端に置く */
+  .page-content > .lp-bar::before{left:0}
+  /* 講師写真：縦に積むときはスクロールに追従させない（PC用の sticky を解除） */
+  .wp-block-columns.lp-prof > .wp-block-column{position:static!important;top:auto}
   .wp-block-columns:is(.lp-feat,.lp-prof,.lp-links,.lp-voices){flex-wrap:wrap!important}
   .wp-block-columns:is(.lp-feat,.lp-prof,.lp-links,.lp-voices) > .wp-block-column{flex-basis:100%!important;max-width:none!important;width:100%;margin-inline:0!important}
   .wp-block-columns.lp-feat-rev > .wp-block-column:last-child{order:-1}
