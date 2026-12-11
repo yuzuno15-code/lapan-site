@@ -1138,3 +1138,11 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
   .footer__nav > li:nth-child(4){grid-area:1/3/6/4}
   .footer__nav .sub-menu{margin:6px 0 0!important}
 }
+/* TOP（タブレット縦 600〜900px）：インスタグラム・お知らせ・アクセスも本文と同じ幅（560px）に。
+   縦長写真（CONCEPT・VOICE・PROFILE）は高さが出すぎるので 4:3 に（幅は本文と同じ560px） */
+@media (min-width:600px) and (max-width:900px){
+  .ig__grid,.ig__icon,.info__list,.info .sns,.access__note{max-width:560px;margin-inline:auto!important}
+  .media__img,.media--wide .media__img,#concept .media__img{aspect-ratio:4/3}
+  .media__img img{object-position:50% 50%}
+  #profile .media__img img{object-position:50% 25%}
+}
