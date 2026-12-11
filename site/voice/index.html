@@ -180,8 +180,12 @@ body .wp-block-columns.lp-voices-line.lp-last{border-bottom:1px solid #b9aa9d;ma
 .lp-voices-line>.wp-block-column>*{margin:0!important}
 .lp-voices-line>.wp-block-column>.lp-voice-no{font-size:13px;letter-spacing:.25em;color:#6e6158}
 .lp-voices-line>.wp-block-column>.lp-voice-who{text-align:right;margin-top:auto!important}
-@media(max-width:781px){.lp-voices-line>.wp-block-column{border-right:0;border-bottom:1px solid #cfc2b6;padding:32px 8px}.lp-voices-line>.wp-block-column:last-child{border-bottom:0}}
+@media(max-width:781px){.lp-voices-line>.wp-block-column{border-right:0;border-bottom:1px solid #cfc2b6;padding:32px 0}.lp-voices-line>.wp-block-column:last-child{border-bottom:0}}
 .lp-voices-line .lp-marker{background:linear-gradient(transparent 58%,rgba(232,205,150,.75) 58%);color:inherit;padding:0 .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* スマホ：大人の声も他ページと同じ左右の余白（--gutter）に */
+@media(max-width:599px){body .wp-block-columns.lp-voices.lp-voices-line{margin-left:var(--gutter)!important;margin-right:var(--gutter)!important;width:auto!important;max-width:none!important}}
+@media(min-width:782px) and (max-width:900px){.lp-voices-line>.wp-block-column{border-right:0;border-bottom:1px solid #cfc2b6;padding:32px 0}.lp-voices-line>.wp-block-column:last-child{border-bottom:0}}
 </style>
 
 
