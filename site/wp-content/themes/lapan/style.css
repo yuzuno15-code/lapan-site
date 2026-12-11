@@ -1102,4 +1102,8 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
   .wp-block-columns.lp-scards{flex-wrap:wrap!important;gap:16px!important}
   .wp-block-columns.lp-scards > .wp-block-column{flex:0 0 calc(50% - 8px)!important;max-width:calc(50% - 8px)}
   .lp-band .wp-block-columns.lp-scards > .wp-block-column:first-child{flex-basis:100%!important;max-width:100%}
+  /* 小さなカード（これまでのレッスンメニュー）：4列だと小さく1列だと大きいので2列（1枚約270px） */
+  .wp-block-columns.lp-cards{max-width:560px;margin-inline:auto!important;flex-wrap:wrap!important;gap:16px!important}
+  .wp-block-columns.lp-cards > .wp-block-column{flex:0 0 calc(50% - 8px)!important;max-width:calc(50% - 8px)}
+  .lp-menu-grid > .wp-block-group__inner-container{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
