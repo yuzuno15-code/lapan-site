@@ -1163,3 +1163,9 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
   .wp-block-columns.lp-links:not(.lp-flow-banner) .lp-link-ja{font-size:17px;letter-spacing:.06em}
   .wp-block-columns.lp-links:not(.lp-flow-banner) .lp-link-arrow{width:32px;height:32px;right:12px;bottom:12px}
 }
+/* 両側に線のある見出し（タブレット縦 600〜900px）：線を短く・間を詰めて、長い見出しが2行に折り返しにくくする */
+@media (min-width:600px) and (max-width:900px){
+  .lp-line{gap:12px}
+  .page-content > .lp-line,.page-content .wp-block-group .lp-line{font-size:16px;letter-spacing:.1em}
+  .lp-line::before,.lp-line::after{flex-basis:20px}
+}
