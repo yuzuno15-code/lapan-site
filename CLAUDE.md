@@ -23,12 +23,15 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 | `site/wp-content/themes/lapan/assets/js/main.js` | スクロールアニメーション・スライダー・メニュー |
 | `site/wp-content/uploads/2026/MM/` | 画像。新しい画像は `2026/12/` に横1200px程度・JPEG品質82前後で置く |
 | `site/note/note-widget.js` + `src/worker.js` | note の記事を自動表示（トップのお知らせ、1dayパン／お菓子の「次回のメニュー」）。note のID（`haru1867`）・マガジン（パン `mc1e3b5ddf4b5`／お菓子 `m9397247ee0ae`）は `src/worker.js` 先頭 |
-| `wrangler.jsonc` | Workers 設定（assets=site、`/note/*` だけ Worker を通す） |
+| `src/sheet.js` | 「日程と料金」の表を Google スプレッドシート「La・Pan サイト｜日程と料金」（共有ドライブ／C007_ラパン、ID は `src/sheet.js` 先頭）から差し替える。表は `figure[data-sheet="■の名前"]`。シートが読めない・■が見つからない・項目名が空の表は元の HTML のまま |
+| `wrangler.jsonc` | Workers 設定（assets=site、`/note/*` と `/schedule/*` だけ Worker を通す） |
 | その他（`pages.json`, `wordpress-export.xml` など） | 11/30 時点の WordPress バックアップ。サイトには使わない |
 
 主なページ：`1day-lesson`（1dayパン）, `1day-lesson-sweets`, `order-lesson`（オーダーメイドパン）, `order-lesson-sweets`, `kids-cooking`, `kids-sweets`, `mocktail`（モクテルマイスター®講座）, `profile`（講師）, `voice`, `faq`, `schedule`, `policy`, `kids-policy`, `*-flow`（レッスンの流れ）, `reservation`, `contact`
 
 ## 編集の注意
+
+- **日程と料金ページの表の中身は、櫛間さんがスプレッドシートで直す**。HTML の表は「シートが読めないときの予備」。シートと HTML を両方直すときは、両方の内容をそろえる。表の名前（h2・data-sheet・シートの■行）は3か所そろえる。
 
 - **ヘッダー・フッター・スマホメニューは全ページに同じ HTML が入っている**（共通部品ではない）。メニューを変えるときは `site/**/*.html` 全部を一括置換する（各ページ2か所：ヘッダーとフッター）。
 - CSS や JS を変えたら、全ページの `style.css?ver=` / `main.js?ver=` の番号を上げる（キャッシュ対策）。今は `2.9.46`。
