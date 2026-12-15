@@ -1,0 +1,421 @@
+/* La・Pan 編集画面
+ * ページの HTML（GitHub の最新版）を iframe に表示し、本文（.page-content）だけを編集できるようにする。
+ * 保存すると本文と新しい写真をサーバー（/api/save）に送り、サーバーが GitHub に記録 → 自動で公開される。
+ */
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+
+  // 文字を直せる要素（この中に同じ種類の要素を含まない「いちばん内側」だけを編集対象にする）
+  const TEXT_SEL = 'h1,h2,h3,h4,h5,h6,p,li,.ed-sum,th,td,figcaption,dt,dd,.lp-line-txt,a.wp-block-button__link,a.btn-line';
+  // 複製・並べ替え・削除できる項目
+  const REP_SEL = [
+    'details.lp-faq', 'p.lp-menu-item', '.lp-cards > .wp-block-column:not(.lp-card-empty)',
+    'tbody > tr', 'ul > li', 'ol > li', '.lp-step', '.lp-menu-card',
+  ].join(',');
+  // 編集しない場所（note の記事が自動で入る場所・流れる写真の2周目）
+  const SKIP_SEL = '#next-lesson-bread,#next-lesson-sweets,#note-news,script,style';
+  const MAX_W = 1200, QUALITY = 0.82;
+
+  const state = { path: '', sha: '', doc: null, dirty: false, uploads: new Map(), undo: [], pickImg: null };
+
+  /* ---------- 通信 ---------- */
+  async function api(path, opt = {}) {
+    const r = await fetch(path, {
+      method: opt.body ? 'POST' : 'GET',
+      headers: opt.body ? { 'Content-Type': 'application/json' } : {},
+      body: opt.body ? JSON.stringify(opt.body) : undefined,
+      credentials: 'same-origin',
+    });
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 401 && path !== '/api/login') { showLogin(); throw new Error(data.error || 'ログインしてください'); }
+    if (!r.ok) throw new Error(data.error || `エラー（${r.status}）`);
+    return data;
+  }
+
+  function toast(msg, isError) {
+    const t = $('#toast');
+    t.textContent = msg; t.classList.toggle('is-error', !!isError); t.hidden = false;
+    clearTimeout(toast.tm); toast.tm = setTimeout(() => (t.hidden = true), isError ? 8000 : 5000);
+  }
+  function setStatus(s) { $('#status').textContent = s; }
+  function setDirty(v) {
+    state.dirty = v;
+    $('#save').disabled = !v;
+    setStatus(v ? '保存していない変更があります' : '');
+  }
+
+  /* ---------- ログイン ---------- */
+  function showLogin() { $('#editor').hidden = true; $('#login').hidden = false; $('#pw').focus(); }
+  $('#login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('#login-msg').textContent = '';
+    try {
+      await api('/api/login', { body: { password: $('#pw').value } });
+      $('#pw').value = '';
+      start();
+    } catch (err) { $('#login-msg').textContent = err.message; }
+  });
+  $('#logout').addEventListener('click', async () => {
+    if (state.dirty && !confirm('保存していない変更があります。ログアウトしますか？')) return;
+    await api('/api/logout', { body: {} }).catch(() => {});
+    setDirty(false); showLogin();
+  });
+
+  async function start() {
+    let me;
+    try { me = await api('/api/me'); } catch (e) { return; }
+    $('#login').hidden = true; $('#editor').hidden = false;
+    const sel = $('#page-select');
+    sel.innerHTML = '';
+    for (const [p, title] of me.pages) sel.append(new Option(title, p));
+    const want = new URLSearchParams(location.search).get('page');
+    if (want && me.pages.some(([p]) => p === want)) sel.value = want;
+    load(sel.value);
+  }
+
+  $('#page-select').addEventListener('change', (e) => {
+    if (state.dirty && !confirm('保存していない変更があります。破棄して別のページを開きますか？')) {
+      e.target.value = state.path; return;
+    }
+    load(e.target.value);
+  });
+
+  document.querySelectorAll('.seg__btn').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.seg__btn').forEach((x) => x.classList.toggle('is-on', x === b));
+    $('#stage').classList.toggle('is-narrow', !!b.dataset.width);
+  }));
+
+  window.addEventListener('beforeunload', (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- ページの読み込み ---------- */
+  async function load(path) {
+    $('#loading').hidden = false;
+    try {
+      const { html, sha } = await api('/api/source?path=' + encodeURIComponent(path));
+      state.path = path; state.sha = sha; state.uploads.clear(); state.undo = [];
+      $('#undo').disabled = true;
+      $('#view').href = path;
+      history.replaceState(null, '', '?page=' + encodeURIComponent(path));
+      const frame = $('#frame');
+      frame.onload = () => { setup(frame.contentDocument); $('#loading').hidden = true; setDirty(false); };
+      frame.srcdoc = prepare(html);
+    } catch (e) {
+      $('#loading').hidden = true;
+      toast(e.message, true);
+    }
+  }
+
+  // スクリプトを止めて（type="text/plain"）、編集用の見た目を足す
+  function prepare(html) {
+    html = html.replace(/<script\b/gi, '<script type="text/plain" data-lp-off');
+    const css = `<style id="lp-ed-css">
+      .lp-loader{display:none!important}
+      .fx,.fx-up,.fx-img,.fx-title,.fx-line,.fx-ch,.ttl__ja{opacity:1!important;transform:none!important}
+      .lp-past .lp-cards.lp-cards--more{display:flex!important}
+      .lp-slider__track{animation:none!important}
+      .lp-more-wrap{opacity:.35;pointer-events:none}
+      .header{position:relative!important}
+      header,footer,.cta,.page-head{opacity:.55;pointer-events:none}
+      [data-ed-text]{outline:1px dashed transparent;outline-offset:3px;cursor:text;transition:outline-color .15s}
+      [data-ed-text]:hover{outline-color:rgba(127,148,135,.9)}
+      [data-ed-text]:focus{outline:2px solid #7f9487;background:rgba(255,255,255,.55)}
+      img[data-ed-img]{cursor:pointer;transition:filter .15s}
+      img[data-ed-img]:hover{filter:brightness(.85);outline:3px solid #7f9487;outline-offset:-3px}
+      [data-ed-skip]{position:relative}
+      [data-ed-skip]::after{content:"この部分は note の記事が自動で入ります";position:absolute;inset:0;display:grid;place-items:center;background:rgba(244,239,233,.75);font-size:13px;color:#8b6e54;border-radius:8px;z-index:5}
+      .ed-tools{position:absolute;z-index:99999;display:flex;gap:4px;background:#3a3630;border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.25);font:12px/1 "Hiragino Sans",system-ui,sans-serif}
+      .ed-tools button{font:inherit;border:0;background:none;color:#fff;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+      .ed-tools button:hover{background:rgba(255,255,255,.18)}
+      .ed-tools button.is-del:hover{background:#b3473a}
+      .ed-rep-hover{outline:2px dashed #8b6e54!important;outline-offset:4px}
+    </style>`;
+    return html.replace(/<\/head>/i, css + '</head>');
+  }
+
+  /* ---------- 編集できるようにする ---------- */
+  function setup(doc) {
+    state.doc = doc;
+    const root = doc.querySelector('.page-content');
+    if (!root) { toast('このページは編集できません（本文が見つかりません）', true); return; }
+    root.querySelectorAll('details').forEach((d) => { if (d.open) d.dataset.edOpen = '1'; d.open = true; });
+    bind(root);
+
+    // リンクやボタンを押してもページを移動しない
+    doc.addEventListener('click', (e) => {
+      const a = e.target.closest('a');
+      if (a) e.preventDefault();
+      const sum = e.target.closest('summary');
+      if (sum) e.preventDefault();
+    }, true);
+
+    root.addEventListener('input', () => setDirty(true));
+    root.addEventListener('keydown', onKey);
+    root.addEventListener('paste', onPaste);
+    root.addEventListener('click', onImgClick);
+
+    // 項目のツールバー
+    const tools = doc.createElement('div');
+    tools.className = 'ed-tools';
+    tools.hidden = true;
+    tools.innerHTML = '<button type="button" data-op="dup">＋複製</button><button type="button" data-op="up">↑上へ</button><button type="button" data-op="down">↓下へ</button><button type="button" data-op="del" class="is-del">削除</button>';
+    doc.body.append(tools);
+    let cur = null, hideTm;
+    const show = (item) => {
+      clearTimeout(hideTm);
+      if (cur && cur !== item) cur.classList.remove('ed-rep-hover');
+      cur = item; item.classList.add('ed-rep-hover');
+      const r = item.getBoundingClientRect();
+      tools.hidden = false;
+      tools.style.top = Math.max(0, r.top + doc.defaultView.scrollY - 34) + 'px';
+      tools.style.left = Math.max(4, r.right + doc.defaultView.scrollX - tools.offsetWidth) + 'px';
+    };
+    const hide = () => { hideTm = setTimeout(() => { tools.hidden = true; if (cur) cur.classList.remove('ed-rep-hover'); cur = null; }, 300); };
+    root.addEventListener('mouseover', (e) => {
+      const item = e.target.closest(REP_SEL);
+      if (item && root.contains(item) && !item.closest(SKIP_SEL) && !item.closest('[data-ed-skip]')) show(item); else hide();
+    });
+    root.addEventListener('mouseleave', hide);
+    tools.addEventListener('mouseenter', () => clearTimeout(hideTm));
+    tools.addEventListener('mouseleave', hide);
+    tools.addEventListener('mousedown', (e) => e.preventDefault());
+    doc.defaultView.addEventListener('scroll', () => { if (cur && !tools.hidden) show(cur); }, { passive: true });
+    tools.addEventListener('click', (e) => {
+      const op = e.target.dataset.op;
+      if (!op || !cur) return;
+      const item = cur;
+      if (op === 'del' && !confirm('この項目を削除しますか？')) return;
+      snapshot();
+      const res = repOp(item, op);
+      if (res === false) { state.undo.pop(); return; }
+      tools.hidden = true; item.classList.remove('ed-rep-hover'); cur = null;
+      bind(root); setDirty(true);
+    });
+  }
+
+  function bind(root) {
+    root.querySelectorAll('#next-lesson-bread,#next-lesson-sweets,#note-news').forEach((el) => (el.dataset.edSkip = '1'));
+    // summary は Chrome で直接編集できないので、編集中だけ中身を span で包む（保存時に外す）
+    root.querySelectorAll('summary').forEach((sm) => {
+      if (sm.querySelector(':scope > .ed-sum')) return;
+      const w = state.doc.createElement('span');
+      w.className = 'ed-sum';
+      w.append(...sm.childNodes);
+      sm.append(w);
+    });
+    const cands = [...root.querySelectorAll(TEXT_SEL)].filter((el) =>
+      !el.closest(SKIP_SEL + ',[data-ed-skip],.lp-slider') && !el.querySelector(TEXT_SEL));
+    for (const el of cands) {
+      el.setAttribute('contenteditable', 'true');
+      el.setAttribute('spellcheck', 'false');
+      el.dataset.edText = '1';
+    }
+    root.querySelectorAll('img').forEach((img) => {
+      if (img.closest('[data-ed-skip]') || img.closest('[aria-hidden="true"]')) return;
+      img.dataset.edImg = '1';
+    });
+  }
+
+  /* ---------- 文字 ---------- */
+  function onKey(e) {
+    if (!e.target.closest('[data-ed-text]')) return;
+    if (e.key === ' ' && e.target.closest('summary')) { // summary の中の空白で開閉しない
+      e.preventDefault(); state.doc.execCommand('insertText', false, ' '); return;
+    }
+    if (e.key === 'Enter') { // 段落を分けず、改行（<br>）にする
+      e.preventDefault();
+      state.doc.execCommand('insertLineBreak');
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+      e.preventDefault(); state.doc.execCommand('bold');
+    }
+  }
+  function onPaste(e) { // 貼り付けは文字だけ（色や大きさは持ち込まない）
+    if (!e.target.closest('[data-ed-text]')) return;
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+    const lines = text.replace(/\r\n?/g, '\n').split('\n');
+    lines.forEach((ln, i) => {
+      if (i) state.doc.execCommand('insertLineBreak');
+      if (ln) state.doc.execCommand('insertText', false, ln);
+    });
+  }
+
+  /* ---------- 写真 ---------- */
+  function onImgClick(e) {
+    const img = e.target.closest('img[data-ed-img]');
+    if (!img) return;
+    e.preventDefault();
+    state.pickImg = img;
+    const f = $('#file'); f.value = ''; f.click();
+  }
+  $('#file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    const img = state.pickImg;
+    if (!file || !img) return;
+    setStatus('写真を準備しています…');
+    try {
+      const { dataUrl, base64 } = await shrink(file);
+      const now = new Date();
+      const p2 = (n) => String(n).padStart(2, '0');
+      const ym = `${now.getFullYear()}/${p2(now.getMonth() + 1)}`;
+      const name = `edit-${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}-${p2(now.getHours())}${p2(now.getMinutes())}${p2(now.getSeconds())}-${Math.random().toString(36).slice(2, 6)}.jpg`;
+      const src = `/wp-content/uploads/${ym}/${name}`;
+      state.uploads.set(src, base64);
+      snapshot();
+      for (const t of mirrors(img)) {
+        t.src = dataUrl;
+        t.dataset.edNew = src;
+        for (const a of ['srcset', 'sizes', 'width', 'height']) t.removeAttribute(a);
+      }
+      setDirty(true);
+      toast('写真を差し替えました。「保存して公開」で反映されます');
+    } catch (err) {
+      setStatus(''); toast(err.message, true);
+    }
+  });
+
+  // 流れる写真（スライダー）は2周分あるので、2周目の同じ写真もいっしょに差し替える
+  function mirrors(img) {
+    const track = img.closest('.lp-slider__track');
+    if (!track) return [img];
+    const items = [...track.children];
+    const half = items.length / 2;
+    const i = items.findIndex((c) => c.contains(img));
+    const out = [img];
+    if (Number.isInteger(half) && i >= 0) {
+      const twin = items[i < half ? i + half : i - half];
+      const t = twin && twin.querySelector('img');
+      if (t) out.push(t);
+    }
+    return out;
+  }
+
+  async function shrink(file) {
+    let bmp;
+    try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch (e) { throw new Error('この写真は読み込めませんでした。JPEG か PNG の写真を選んでください（iPhone の写真は「互換性優先」で保存すると JPEG になります）'); }
+    const scale = Math.min(1, MAX_W / bmp.width);
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(bmp, 0, 0, c.width, c.height);
+    const dataUrl = c.toDataURL('image/jpeg', QUALITY);
+    return { dataUrl, base64: dataUrl.split(',')[1] };
+  }
+
+  /* ---------- 項目の複製・並べ替え・削除 ---------- */
+  function repOp(item, op) {
+    const past = item.closest('.lp-past');
+    if (past && item.matches('.lp-cards > .wp-block-column')) return pastOp(past, item, op);
+    const sibs = [...item.parentElement.children].filter((c) => c.matches(REP_SEL));
+    const i = sibs.indexOf(item);
+    if (op === 'dup') item.after(cleanClone(item));
+    if (op === 'up' && i > 0) sibs[i - 1].before(item);
+    if (op === 'down' && i < sibs.length - 1) sibs[i + 1].after(item);
+    if (op === 'del') {
+      if (sibs.length <= 1) { toast('最後の1つは削除できません', true); return false; }
+      item.remove();
+    }
+  }
+
+  // 1dayの「過去のレッスン」：4枚ずつの行に並べ直す（3行目からは「もっと見る」で開く行）
+  function pastOp(past, item, op) {
+    const rows = [...past.querySelectorAll('.lp-cards')];
+    const cards = rows.flatMap((r) => [...r.children].filter((c) => !c.classList.contains('lp-card-empty')));
+    const i = cards.indexOf(item);
+    if (op === 'dup') cards.splice(i + 1, 0, cleanClone(item));
+    if (op === 'up' && i > 0) [cards[i - 1], cards[i]] = [cards[i], cards[i - 1]];
+    if (op === 'down' && i < cards.length - 1) [cards[i + 1], cards[i]] = [cards[i], cards[i + 1]];
+    if (op === 'del') {
+      if (cards.length <= 1) { toast('最後の1つは削除できません', true); return false; }
+      cards.splice(i, 1);
+    }
+    const tpl = rows[0];
+    const moreTpl = rows.find((r) => r.classList.contains('lp-cards--more'));
+    const doc = state.doc;
+    const newRows = [];
+    for (let k = 0; k < cards.length; k += 4) {
+      const n = (k >= 8 && moreTpl ? moreTpl : tpl).cloneNode(false);
+      n.removeAttribute('data-sheet-past');
+      if (k >= 8) n.classList.add('lp-cards--more'); else n.classList.remove('lp-cards--more');
+      const part = cards.slice(k, k + 4);
+      n.append(...part);
+      while (n.children.length < 4) {
+        const e = doc.createElement('div');
+        e.className = 'wp-block-column lp-card-empty'; e.setAttribute('aria-hidden', 'true');
+        n.append(e);
+      }
+      newRows.push(n);
+    }
+    rows[0].before(...newRows);
+    rows.forEach((r) => r.remove());
+    const more = past.querySelector('.lp-more-wrap');
+    if (more) more.hidden = cards.length <= 8; // 8枚以下なら「もっと見る」は不要
+  }
+
+  function cleanClone(el) {
+    const c = el.cloneNode(true);
+    c.classList.remove('ed-rep-hover');
+    return c;
+  }
+
+  /* ---------- 元に戻す ---------- */
+  function snapshot() {
+    const root = state.doc.querySelector('.page-content');
+    state.undo.push(root.innerHTML);
+    if (state.undo.length > 30) state.undo.shift();
+    $('#undo').disabled = false;
+  }
+  $('#undo').addEventListener('click', () => {
+    const html = state.undo.pop();
+    if (html == null) return;
+    const root = state.doc.querySelector('.page-content');
+    root.innerHTML = html;
+    root.querySelectorAll('.ed-rep-hover').forEach((e) => e.classList.remove('ed-rep-hover'));
+    bind(root); setDirty(true);
+    $('#undo').disabled = !state.undo.length;
+  });
+
+  /* ---------- 保存 ---------- */
+  function serialize() {
+    const root = state.doc.querySelector('.page-content').cloneNode(true);
+    root.querySelectorAll('details').forEach((d) => { if (!d.dataset.edOpen) d.removeAttribute('open'); });
+    root.querySelectorAll('img[data-ed-new]').forEach((img) => img.setAttribute('src', img.dataset.edNew));
+    root.querySelectorAll('.ed-rep-hover').forEach((e) => e.classList.remove('ed-rep-hover'));
+    root.querySelectorAll('.ed-sum').forEach((w) => w.replaceWith(...w.childNodes));
+    root.querySelectorAll('[class=""]').forEach((e) => e.removeAttribute('class'));
+    root.querySelectorAll('*').forEach((el) => {
+      for (const a of [...el.attributes]) {
+        if (a.name.startsWith('data-ed') || a.name === 'contenteditable' || a.name === 'spellcheck') el.removeAttribute(a.name);
+      }
+    });
+    return root.innerHTML
+      .replace(/<script type="text\/plain" data-lp-off="">/g, '<script>')
+      .replace(/\s(open|allowfullscreen|hidden|disabled|checked|async|defer)=""/g, ' $1')
+      .replace(/ style=""/g, ''); // 空の style（ブラウザや確認ツールが付けることがある）は書き出さない
+  }
+
+  $('#save').addEventListener('click', async () => {
+    const btn = $('#save');
+    btn.disabled = true; setStatus('保存しています…');
+    try {
+      const content = serialize();
+      const images = [...state.uploads].filter(([src]) => content.includes(src))
+        .map(([src, base64]) => ({ path: 'site' + src, base64 }));
+      const r = await api('/api/save', { body: { path: state.path, sha: state.sha, content, images } });
+      state.sha = r.sha; state.uploads.clear();
+      // 保存した写真は画面上では今の表示のまま（data-ed-new に保存先が残っているので、次の保存でもその場所で書き出される）
+      setDirty(false);
+      setStatus('保存しました');
+      toast('保存しました。1〜2分でサイトに反映されます');
+    } catch (e) {
+      btn.disabled = false; setStatus('保存できませんでした');
+      toast(e.message, true);
+    }
+  });
+
+  window.__lpEditor = { serialize, state }; // 動作確認用
+  start();
+})();

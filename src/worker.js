@@ -15,7 +15,7 @@ const NEWS_LIMIT = 3;                  // 新着の表示件数
 const CACHE_MINUTES = 30;              // note へ取りに行く間隔（分）
 /* ▲ 設定ここまで ▲ */
 
-import { isSheetPage, handleSheetPage } from './sheet.js';
+import { isAdminApi, handleAdminApi } from './admin.js';
 
 const FEED_PATHS = ['/note/feed.json', '/note/note-feed.php'];
 
@@ -23,7 +23,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (FEED_PATHS.includes(url.pathname)) return handleFeed(request, ctx);
-    if (isSheetPage(url.pathname)) return handleSheetPage(request, env, ctx);
+    if (isAdminApi(url.pathname)) return handleAdminApi(request, env);
     return env.ASSETS.fetch(request);
   },
 };
