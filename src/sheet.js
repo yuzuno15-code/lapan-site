@@ -13,18 +13,21 @@
  * 「▼」で始まる行は説明用。表には含めない（ページの区切りなどに使う）。
  * セルの中の改行は、サイトでも改行になる。
  *
+ * メニュー（タブ「メニュー」）：h4.lp-menu-cat[data-sheet-list="■の名前"] のカードの中身（p.lp-menu-item）を
+ *   A列＝メニュー名、B列＝価格（「8,000円～」→ 8,000<small>円～</small>）で作り直す。写真とカテゴリ名は HTML のまま。
+ *
  * 失敗したとき（読めない・■が見つからない・中身が空）は、その表だけ元の HTML のまま出す。
  */
 
 // ▼ 設定はここだけ ▼
 export const SHEET_ID = '1s5uE2AMO3UMMbYAYpajVdv8q-XwYFA4GUYPTp_T1Wms';          // スプレッドシートの URL の /d/○○○/ の ○○○ 部分
-export const SHEET_GID = '0';         // タブの番号（URL の gid=○○○）
-const SHEET_PAGES = ['/schedule/', '/kids-policy/', '/mocktail/']; // シートを使うページ（wrangler.jsonc の run_worker_first にも足す）
+export const SHEET_GIDS = ['0', '880086524']; // 読むタブの番号（URL の gid=○○○）。0＝サイトの表、880086524＝メニュー
+const SHEET_PAGES = ['/schedule/', '/kids-policy/', '/mocktail/', '/order-lesson/', '/order-lesson-sweets/']; // シートを使うページ（wrangler.jsonc の run_worker_first にも足す）
 const CACHE_MINUTES = 5;              // シートへ取りに行く間隔（分）
 const TIMEOUT_MS = 3000;              // これ以上かかったら元の表を出す
 // ▲ 設定ここまで ▲
 
-let memo = { at: 0, blocks: null };
+const memo = new Map(); // gid → { at, blocks }
 
 export function isSheetPage(pathname) {
   const p = pathname.endsWith('/') ? pathname : pathname + '/';
@@ -38,6 +41,7 @@ export async function handleSheetPage(request, env, ctx) {
 
   const blocks = await getBlocks(env);
   if (!blocks) return res;
+  let replacing = false;
 
   const out = new HTMLRewriter()
     .on('figure[data-sheet]', {
@@ -55,6 +59,27 @@ export async function handleSheetPage(request, env, ctx) {
         if (html) el.setInnerContent(html, { html: true });
       },
     })
+    // メニューのカード：h4 の後ろにシートのメニューを入れ、元の p.lp-menu-item は消す
+    .on('h4.lp-menu-cat', {
+      element(el) {
+        replacing = false;
+        const name = el.getAttribute('data-sheet-list');
+        const html = name && blocks.has(name) ? buildMenuItems(blocks.get(name)) : '';
+        if (!html) return;
+        el.after(html, { html: true });
+        replacing = true;
+      },
+    })
+    .on('p.lp-menu-item', {
+      element(el) {
+        if (replacing) el.remove();
+      },
+    })
+    .on('p.lp-menu-foot', {
+      element() {
+        replacing = false;
+      },
+    })
     .transform(res);
 
   const headers = new Headers(out.headers);
@@ -64,12 +89,21 @@ export async function handleSheetPage(request, env, ctx) {
 }
 
 async function getBlocks(env) {
-  const now = Date.now();
-  if (memo.blocks && now - memo.at < CACHE_MINUTES * 60 * 1000) return memo.blocks;
+  const lists = await Promise.all(SHEET_GIDS.map((gid) => getTab(env, gid)));
+  const blocks = new Map();
+  for (const b of lists) if (b) for (const [k, v] of b) blocks.set(k, v);
+  return blocks.size ? blocks : null;
+}
 
-  // SHEET_CSV_URL はローカル確認用（.dev.vars で上書き）。本番では使わない
-  const url = (env && env.SHEET_CSV_URL) ||
-    `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
+async function getTab(env, gid) {
+  const now = Date.now();
+  const m = memo.get(gid);
+  if (m && now - m.at < CACHE_MINUTES * 60 * 1000) return m.blocks;
+
+  // SHEET_CSV_URL はローカル確認用（{gid} がタブ番号に置き換わる）。本番では使わない
+  const url = env && env.SHEET_CSV_URL
+    ? env.SHEET_CSV_URL.replace('{gid}', gid)
+    : `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${gid}`;
   try {
     const r = await fetch(url, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -77,13 +111,13 @@ async function getBlocks(env) {
     });
     const type = r.headers.get('Content-Type') || '';
     // 共有設定が外れているとログイン画面（HTML）が返るので、CSV 以外は使わない
-    if (!r.ok || !type.includes('text/csv')) return memo.blocks;
+    if (!r.ok || !type.includes('text/csv')) return m ? m.blocks : null;
     const blocks = toBlocks(parseCSV(await r.text()));
-    if (blocks.size === 0) return memo.blocks;
-    memo = { at: now, blocks };
+    if (blocks.size === 0) return m ? m.blocks : null;
+    memo.set(gid, { at: now, blocks });
     return blocks;
   } catch (e) {
-    return memo.blocks; // 前回読めた内容があればそれを使う
+    return m ? m.blocks : null; // 前回読めた内容があればそれを使う
   }
 }
 
@@ -157,6 +191,22 @@ export function buildTable(rows, { hasHead, rowHead, tableClass, cols, noteClass
   const cls = tableClass ? ` class="${esc(tableClass)}"` : '';
   const thead = hasHead ? `<thead>${line(rows[0], true)}</thead>` : '';
   return `<table${cls}>${thead}<tbody>${body.map((r) => line(r, false)).join('')}</tbody></table>`;
+}
+
+/** メニューの行（A列＝メニュー名、B列＝価格）から p.lp-menu-item を作る。おかしければ空文字 */
+export function buildMenuItems(rows) {
+  if (!rows.length || rows.some((r) => (r[0] || '') === '')) return '';
+  return rows.map((r) => {
+    const price = (r[1] || '').trim();
+    let p = '';
+    if (price) {
+      const m = price.match(/^([0-9,]+)(.*)$/s);
+      p = m
+        ? `<span class="lp-price">${esc(m[1])}${m[2] ? `<small>${esc(m[2])}</small>` : ''}</span>`
+        : `<span class="lp-price">${esc(price)}</span>`;
+    }
+    return `<p class="lp-menu-item wp-block-paragraph">${esc(r[0])}${p}</p>`;
+  }).join('');
 }
 
 function lastFilled(r) {
