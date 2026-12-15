@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>La・Pan 編集画面</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/admin/admin.css?v=1">
+</head>
+<body>
+
+<!-- ログイン -->
+<section id="login" class="login" hidden>
+  <form id="login-form" class="login__box">
+    <h1 class="login__ttl">La・Pan 編集画面</h1>
+    <label class="login__label" for="pw">パスワード</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button type="submit" class="btn btn--main">ログイン</button>
+    <p id="login-msg" class="login__msg" role="alert"></p>
+  </form>
+</section>
+
+<!-- 編集 -->
+<section id="editor" class="editor" hidden>
+  <header class="bar">
+    <div class="bar__left">
+      <span class="bar__logo">La・Pan 編集画面</span>
+      <label class="bar__page">
+        <span class="sr">編集するページ</span>
+        <select id="page-select"></select>
+      </label>
+    </div>
+    <div class="bar__center">
+      <div class="seg" role="group" aria-label="表示の幅">
+        <button type="button" class="seg__btn is-on" data-width="">パソコン</button>
+        <button type="button" class="seg__btn" data-width="390">スマホ</button>
+      </div>
+    </div>
+    <div class="bar__right">
+      <span id="status" class="bar__status" aria-live="polite"></span>
+      <button type="button" id="undo" class="btn" disabled>元に戻す</button>
+      <a id="view" class="btn" target="_blank" rel="noopener">サイトで見る</a>
+      <button type="button" id="save" class="btn btn--main" disabled>保存して公開</button>
+      <button type="button" id="logout" class="btn btn--ghost">ログアウト</button>
+    </div>
+  </header>
+  <p class="help">
+    <b>文字</b>：クリックするとそのまま直せます（Enter で改行）
+    <b>写真</b>：クリックすると差し替えられます
+    <b>項目</b>：マウスを乗せると「複製・上へ・下へ・削除」が出ます
+  </p>
+  <div class="stage" id="stage">
+    <iframe id="frame" title="編集中のページ"></iframe>
+    <div id="loading" class="loading">読み込み中…</div>
+  </div>
+</section>
+
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/heic" hidden>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="/admin/admin.js?v=1"></script>
+</body>
+</html>

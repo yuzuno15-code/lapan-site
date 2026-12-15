@@ -23,15 +23,15 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 | `site/wp-content/themes/lapan/assets/js/main.js` | スクロールアニメーション・スライダー・メニュー |
 | `site/wp-content/uploads/2026/MM/` | 画像。新しい画像は `2026/12/` に横1200px程度・JPEG品質82前後で置く |
 | `site/note/note-widget.js` + `src/worker.js` | note の記事を自動表示（トップのお知らせ、1dayパン／お菓子の「次回のメニュー」）。note のID（`haru1867`）・マガジン（パン `mc1e3b5ddf4b5`／お菓子 `m9397247ee0ae`）は `src/worker.js` 先頭 |
-| `src/sheet.js` | 「日程と料金」「こども教室ポリシー（3. レッスン料）」「モクテル（受講要項）」の表を Google スプレッドシート「La・Pan サイト｜日程と料金」（共有ドライブ／C007_ラパン、タブ「サイトの表」、ID は `src/sheet.js` 先頭）から差し替える。表は `figure[data-sheet="■の名前"]`。▼の行は説明。`data-sheet-note` のある表（モクテル）はセルの2行目以降が注記。シートが読めない・■が見つからない・項目名が空の表は元の HTML のまま。ページを増やすときは `SHEET_PAGES` と `wrangler.jsonc` の `run_worker_first` の両方に足す |
-| `wrangler.jsonc` | Workers 設定（assets=site、`/note/*` とシートを使うページだけ Worker を通す） |
+| `src/admin.js` + `site/admin/` | **編集画面**（/admin/）。櫛間さんがパスワードでログインし、ページの本文（`.page-content` の中）の文字・写真・項目（FAQ・メニュー・カード・表の行・箇条書き）をクリックで直す。保存すると Worker が GitHub の **main に直接コミット**（画像は `wp-content/uploads/年/月/edit-…jpg`、横1200px・JPEG 0.82）→ 自動で公開。Cloudflare のシークレット `ADMIN_PASSWORD`・`GITHUB_TOKEN` が必要。編集できるページは `EDIT_PAGES` |
+| `wrangler.jsonc` | Workers 設定（assets=site、`/note/*` と `/api/*` だけ Worker を通す） |
 | その他（`pages.json`, `wordpress-export.xml` など） | 11/30 時点の WordPress バックアップ。サイトには使わない |
 
 主なページ：`1day-lesson`（1dayパン）, `1day-lesson-sweets`, `order-lesson`（オーダーメイドパン）, `order-lesson-sweets`, `kids-cooking`, `kids-sweets`, `mocktail`（モクテルマイスター®講座）, `profile`（講師）, `voice`, `faq`, `schedule`, `policy`, `kids-policy`, `*-flow`（レッスンの流れ）, `reservation`, `contact`
 
 ## 編集の注意
 
-- **日程と料金・こども教室ポリシーの料金表・モクテルの受講要項の表の中身は、櫛間さんがスプレッドシートで直す**。HTML の表は「シートが読めないときの予備」。シートと HTML を両方直すときは、両方の内容をそろえる。表の名前（h2・data-sheet・シートの■行）は3か所そろえる。
+- **櫛間さんが編集画面から main に直接保存する**。作業前は必ず最新の main を取得してからブランチを切る（古い main から作ると、櫛間さんの変更を上書きする）。本文の構造（クラス名・`lp-cards` の行・`lp-more-wrap`）を変えるときは `site/admin/admin.js` の対象（`TEXT_SEL`・`REP_SEL`・過去のレッスンの並べ直し）も合わせる。
 
 - **ヘッダー・フッター・スマホメニューは全ページに同じ HTML が入っている**（共通部品ではない）。メニューを変えるときは `site/**/*.html` 全部を一括置換する（各ページ2か所：ヘッダーとフッター）。
 - CSS や JS を変えたら、全ページの `style.css?ver=` / `main.js?ver=` の番号を上げる（キャッシュ対策）。今は `2.9.46`。
@@ -118,7 +118,8 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 
 ## 残っている課題
 
-- よくある質問の回答の中の金額（4,500円・7,000円・差額2,500円）と、こども教室ポリシー本文の「5,000円〜」はシートと連動していない。料金を変えたときは手で直す（金額を書かない形にするか櫛間さんに相談中）
+- 料金はページごとに書いてある（日程と料金、こども教室ポリシー、よくある質問の回答、モクテル）。料金を変えるときは各ページを編集画面で直す
+- 編集画面で直せないもの：トップページ、ヘッダー・フッター、各ページ上部の見出しと写真、スライダーの枚数
 
 - オーダーメイドパンのメニュー名の一部（チョコマーブル、クリームパン、コーンチーズパン）は写真からの推測。櫛間さんに確認
 - モクテルページのメイン画像・講師写真はトップ／講師ページの流用
