@@ -1,6 +1,6 @@
 /**
  * La・Pan × Google スプレッドシート連携
- * 「日程と料金」ページの表を、スプレッドシートの内容に差し替える。
+ * 「日程と料金」「レッスンポリシー｜こども教室」「モクテル講座」の表を、スプレッドシートの内容に差し替える。
  *
  * シートの書き方（1つのタブに全部の表を上から並べる）：
  *   ■1dayレッスン｜パン          ← 「■」で始まる行が表の名前（HTML の data-sheet と同じ文字）
@@ -10,6 +10,7 @@
  *   ■オーダーメイドレッスン｜パン
  *               | マンツーマン | プライベート   ← 見出し行がある表は、■の次の行が見出し
  *   参加条件など | ...
+ * 「▼」で始まる行は説明用。表には含めない（ページの区切りなどに使う）。
  * セルの中の改行は、サイトでも改行になる。
  *
  * 失敗したとき（読めない・■が見つからない・中身が空）は、その表だけ元の HTML のまま出す。
@@ -18,7 +19,7 @@
 // ▼ 設定はここだけ ▼
 export const SHEET_ID = '1s5uE2AMO3UMMbYAYpajVdv8q-XwYFA4GUYPTp_T1Wms';          // スプレッドシートの URL の /d/○○○/ の ○○○ 部分
 export const SHEET_GID = '0';         // タブの番号（URL の gid=○○○）
-const SHEET_PAGES = ['/schedule/'];   // シートを使うページ
+const SHEET_PAGES = ['/schedule/', '/kids-policy/', '/mocktail/']; // シートを使うページ（wrangler.jsonc の run_worker_first にも足す）
 const CACHE_MINUTES = 5;              // シートへ取りに行く間隔（分）
 const TIMEOUT_MS = 3000;              // これ以上かかったら元の表を出す
 // ▲ 設定ここまで ▲
@@ -49,6 +50,7 @@ export async function handleSheetPage(request, env, ctx) {
           rowHead: el.getAttribute('data-sheet-rowhead') !== '0',
           tableClass: el.getAttribute('data-sheet-table-class') || '',
           cols: Number(el.getAttribute('data-sheet-cols')) || 0,
+          noteClass: el.getAttribute('data-sheet-note') || '',
         });
         if (html) el.setInnerContent(html, { html: true });
       },
@@ -114,6 +116,7 @@ export function toBlocks(rows) {
   for (const raw of rows) {
     const row = raw.map((s) => s.replace(/\r\n?/g, '\n').trim());
     const first = row[0] || '';
+    if (first.startsWith('▼')) { cur = null; continue; } // ▼の行は説明（表に含めない）
     if (first.startsWith('■')) {
       cur = [];
       blocks.set(first.slice(1).trim(), cur);
@@ -127,14 +130,22 @@ export function toBlocks(rows) {
 }
 
 /** 行の配列から <table> を作る。おかしければ空文字（＝元の表のまま） */
-export function buildTable(rows, { hasHead, rowHead, tableClass, cols }) {
+export function buildTable(rows, { hasHead, rowHead, tableClass, cols, noteClass = '' }) {
   let n = cols || Math.max(...rows.map((r) => lastFilled(r) + 1));
   if (n < 2) return '';
   const body = hasHead ? rows.slice(1) : rows;
   if (body.length === 0) return '';
   if (body.some((r) => (r[0] || '') === '')) return ''; // 項目名の無い行があれば使わない
 
-  const cell = (tag, s) => `<${tag}>${esc(s || '')}</${tag}>`;
+  // noteClass がある表は、内容セルの2行目以降を小さい注記にする（例：モクテルの受講要項）
+  const cell = (tag, s) => {
+    s = s || '';
+    const i = s.indexOf('\n');
+    if (noteClass && tag === 'td' && i >= 0) {
+      return `<td>${esc(s.slice(0, i))}<br><span class="${esc(noteClass)}">${esc(s.slice(i + 1))}</span></td>`;
+    }
+    return `<${tag}>${esc(s)}</${tag}>`;
+  };
   const line = (r, headRow) => {
     const cells = [];
     for (let i = 0; i < n; i++) {
