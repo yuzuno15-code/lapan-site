@@ -21,25 +21,15 @@ const COOKIE = 'lp_admin';
 
 /** 編集できるページ（/admin/ の一覧にも使う） */
 export const EDIT_PAGES = [
-  ['/1day-lesson/', '1dayレッスン｜パン'],
-  ['/1day-lesson-sweets/', '1dayレッスン｜お菓子'],
-  ['/order-lesson/', 'オーダーメイドレッスン｜パン'],
-  ['/order-lesson-sweets/', 'オーダーメイドレッスン｜お菓子'],
-  ['/kids-cooking/', 'こども教室｜お料理クラス'],
-  ['/kids-sweets/', 'こども教室｜お菓子クラス'],
-  ['/mocktail/', 'モクテルマイスター®講座'],
   ['/schedule/', 'レッスン日程と料金'],
+  ['/1day-lesson/', '1dayレッスン｜パン（過去のレッスン）'],
+  ['/1day-lesson-sweets/', '1dayレッスン｜お菓子（過去のレッスン）'],
+  ['/order-lesson/', 'オーダーメイドレッスン｜パン（メニュー）'],
+  ['/order-lesson-sweets/', 'オーダーメイドレッスン｜お菓子（メニュー）'],
   ['/faq/', 'よくある質問'],
-  ['/policy/', 'レッスンポリシー（大人）'],
-  ['/kids-policy/', 'レッスンポリシー（こども教室）'],
-  ['/profile/', '講師について'],
-  ['/voice/', '生徒様の声'],
-  ['/reservation/', 'ご予約について'],
-  ['/1day-lesson-flow/', 'レッスンの流れ｜1dayパン'],
-  ['/1day-lesson-sweets-flow/', 'レッスンの流れ｜1dayお菓子'],
-  ['/order-lesson-flow/', 'レッスンの流れ｜オーダーメイド'],
-  ['/kids-flow/', 'レッスンの流れ｜こども教室'],
-  ['/contact/', 'お問い合わせ'],
+  ['/policy/', 'レッスンポリシー'],
+  ['/kids-policy/', 'こども教室 レッスンポリシー'],
+  ['/mocktail/', 'モクテルマイスター®講座（受講要項）'],
 ];
 
 export function isAdminApi(pathname) {

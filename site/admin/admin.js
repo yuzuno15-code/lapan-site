@@ -15,6 +15,20 @@
   ].join(',');
   // 編集しない場所（note の記事が自動で入る場所・流れる写真の2周目）
   const SKIP_SEL = '#next-lesson-bread,#next-lesson-sweets,#note-news,script,style';
+  // ページごとに直せる場所（この中だけ編集できる）
+  const ZONES = {
+    '/schedule/': 'figure.lp-table',
+    '/1day-lesson/': '.lp-past .lp-cards',
+    '/1day-lesson-sweets/': '.lp-past .lp-cards',
+    '/order-lesson/': '.lp-menu-grid, p.lp-menu-foot',
+    '/order-lesson-sweets/': '.lp-menu-grid, p.lp-menu-foot',
+    '/faq/': '.lp-faq-list',
+    '/policy/': '.page-content',
+    '/kids-policy/': '.page-content',
+    '/mocktail/': 'figure.lp-table',
+  };
+  // 直せる場所の中でも直さないもの（見出し・ボタン・緑の帯）
+  const LOCK_SEL = 'h1,h2,h3,h4,h5,h6,.lp-line-txt,.wp-block-buttons,.lp-btns,.lp-panel,a.wp-block-button__link,a.btn-line,.lp-more-wrap';
   const MAX_W = 1200, QUALITY = 0.82;
 
   const state = { path: '', sha: '', doc: null, dirty: false, uploads: new Map(), undo: [], pickImg: null };
@@ -117,6 +131,7 @@
       .lp-more-wrap{opacity:.35;pointer-events:none}
       .header{position:relative!important}
       header,footer,.cta,.page-head{opacity:.55;pointer-events:none}
+      .ed-locked{opacity:.4;pointer-events:none;filter:grayscale(.3)}
       [data-ed-text]{outline:1px dashed transparent;outline-offset:3px;cursor:text;transition:outline-color .15s}
       [data-ed-text]:hover{outline-color:rgba(127,148,135,.9)}
       [data-ed-text]:focus{outline:2px solid #7f9487;background:rgba(255,255,255,.55)}
@@ -173,7 +188,8 @@
     const hide = () => { hideTm = setTimeout(() => { tools.hidden = true; if (cur) cur.classList.remove('ed-rep-hover'); cur = null; }, 300); };
     root.addEventListener('mouseover', (e) => {
       const item = e.target.closest(REP_SEL);
-      if (item && root.contains(item) && !item.closest(SKIP_SEL) && !item.closest('[data-ed-skip]')) show(item); else hide();
+      if (item && root.contains(item) && item.closest('[data-ed-zone]') && !item.closest(LOCK_SEL) &&
+          !item.closest(SKIP_SEL) && !item.closest('[data-ed-skip]')) show(item); else hide();
     });
     root.addEventListener('mouseleave', hide);
     tools.addEventListener('mouseenter', () => clearTimeout(hideTm));
@@ -203,15 +219,31 @@
       w.append(...sm.childNodes);
       sm.append(w);
     });
+    const zoneSel = ZONES[state.path] || '';
+    const inZone = (el) => !!zoneSel && !!el.closest(zoneSel) && root.contains(el.closest(zoneSel)) && !el.closest(LOCK_SEL);
+    root.querySelectorAll('[data-ed-zone]').forEach((z) => delete z.dataset.edZone);
+    if (zoneSel) root.querySelectorAll(zoneSel).forEach((z) => (z.dataset.edZone = '1'));
+    if (zoneSel && root.matches(zoneSel)) root.dataset.edZone = '1';
+    // 直せる場所を含まないブロックは薄く表示する
+    root.querySelectorAll('.ed-locked').forEach((e) => e.classList.remove('ed-locked'));
+    if (!root.matches('[data-ed-zone]')) {
+      const mark = (el) => {
+        for (const c of el.children) {
+          if (c.matches('[data-ed-zone],script,style')) continue;
+          if (c.querySelector('[data-ed-zone]')) mark(c); else c.classList.add('ed-locked');
+        }
+      };
+      mark(root);
+    }
     const cands = [...root.querySelectorAll(TEXT_SEL)].filter((el) =>
-      !el.closest(SKIP_SEL + ',[data-ed-skip],.lp-slider') && !el.querySelector(TEXT_SEL));
+      inZone(el) && !el.closest(SKIP_SEL + ',[data-ed-skip],.lp-slider') && !el.querySelector(TEXT_SEL));
     for (const el of cands) {
       el.setAttribute('contenteditable', 'true');
       el.setAttribute('spellcheck', 'false');
       el.dataset.edText = '1';
     }
     root.querySelectorAll('img').forEach((img) => {
-      if (img.closest('[data-ed-skip]') || img.closest('[aria-hidden="true"]')) return;
+      if (!inZone(img) || img.closest('[data-ed-skip]') || img.closest('[aria-hidden="true"]')) return;
       img.dataset.edImg = '1';
     });
   }
@@ -384,6 +416,7 @@
     root.querySelectorAll('details').forEach((d) => { if (!d.dataset.edOpen) d.removeAttribute('open'); });
     root.querySelectorAll('img[data-ed-new]').forEach((img) => img.setAttribute('src', img.dataset.edNew));
     root.querySelectorAll('.ed-rep-hover').forEach((e) => e.classList.remove('ed-rep-hover'));
+    root.querySelectorAll('.ed-locked').forEach((e) => e.classList.remove('ed-locked'));
     root.querySelectorAll('.ed-sum').forEach((w) => w.replaceWith(...w.childNodes));
     root.querySelectorAll('[class=""]').forEach((e) => e.removeAttribute('class'));
     root.querySelectorAll('*').forEach((el) => {
