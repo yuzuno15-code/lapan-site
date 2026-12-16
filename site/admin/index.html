@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>La・Pan 編集画面</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="stylesheet" href="/admin/admin.css?v=1">
+<link rel="stylesheet" href="/admin/admin.css?v=2">
 </head>
 <body>
 
@@ -46,9 +46,10 @@
     </div>
   </header>
   <p class="help">
-    <b>文字</b>：クリックするとそのまま直せます（Enter で改行）
-    <b>写真</b>：クリックすると差し替えられます
-    <b>項目</b>：マウスを乗せると「複製・上へ・下へ・削除」が出ます
+    <b>はっきり表示されているところ</b>だけ直せます（薄いところは直せません）。
+    <b>文字</b>：クリックしてそのまま入力（Enter で改行）
+    <b>写真</b>：クリックして差し替え
+    <b>項目</b>：マウスを乗せると「複製・上へ・下へ・削除」
   </p>
   <div class="stage" id="stage">
     <iframe id="frame" title="編集中のページ"></iframe>
@@ -59,6 +60,6 @@
 <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/heic" hidden>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="/admin/admin.js?v=1"></script>
+<script src="/admin/admin.js?v=2"></script>
 </body>
 </html>
