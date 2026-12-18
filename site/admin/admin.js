@@ -37,8 +37,8 @@
   const FIXED_COUNT_SEL = '#instagram';
 
   // 直せる場所の中でも直さないもの（見出し・ボタン・緑の帯）
-  const LOCK_SEL = 'h1,h2,h3,h4,h5,h6,.lp-line-txt,.wp-block-buttons,.lp-btns,.lp-panel,a.wp-block-button__link,a.btn-line,.lp-more-wrap,.lp-scard-num,.lp-band-label';
-  // 見出しでも直してよいもの（生徒様の声のタイトル、予約の手順のタイトル）
+  const LOCK_SEL = 'h1,h2,h3,h4,h5,h6,.lp-line-txt,.wp-block-buttons,.lp-btns,.lp-panel,a.wp-block-button__link,a.btn-line,.lp-more-wrap,.lp-scard-num,.lp-band-label,.lp-voice-no';
+  // 見出しでも直してよいもの（生徒さまの声のタイトル、予約の手順のタイトル）
   const UNLOCK_SEL = 'h3.lp-voice-ttl,h3.lp-scard-ttl';
   // 追加・削除しない場所（中身の書き換えだけ）
   const NO_REP_SEL = '.lp-voices,#instagram,.lp-scards';
@@ -207,6 +207,9 @@
       .lp-slider{overflow:visible!important;--w:clamp(150px,18vw,220px)!important}
       .lp-slider__track{animation:none!important;transform:none!important;width:auto!important;flex-wrap:wrap;justify-content:center;padding:0 16px}
       .lp-slider__item[aria-hidden="true"]{display:none!important}
+      .lp-slider__track{counter-reset:ed-slide}
+      .lp-slider__item:not([aria-hidden]){position:relative;counter-increment:ed-slide}
+      .lp-slider__item:not([aria-hidden])::before{content:counter(ed-slide);position:absolute;left:8px;top:8px;z-index:2;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:rgba(58,54,48,.85);color:#fff;font:600 14px/28px "Hiragino Sans",system-ui,sans-serif;text-align:center;pointer-events:none}
       .ed-video{position:relative}
       .ed-video iframe{pointer-events:none}
       .ed-video-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;font:600 14px/1 "Hiragino Sans",system-ui,sans-serif;background:#3a3630;color:#fff;border:0;border-radius:999px;padding:14px 22px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}
