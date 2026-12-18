@@ -18,7 +18,7 @@
   const SKIP_SEL = '#next-lesson-bread,#next-lesson-sweets,#note-news,script,style';
   // ページごとに直せる場所（この中だけ編集できる）
   const ZONES = {
-    '/': '.strip .lp-slider, #profile .media__img, #instagram .ig__item',
+    '/': '.strip .lp-slider, #instagram .ig__item',
     '/schedule/': 'figure.lp-table',
     '/1day-lesson/': '.lp-past .lp-cards, .lp-slider',
     '/1day-lesson-sweets/': '.lp-past .lp-cards, .lp-slider',
@@ -27,8 +27,7 @@
     '/kids-cooking/': '.lp-slider',
     '/kids-sweets/': '.lp-slider',
     '/voice/': '.lp-voices, figure.wp-block-embed-youtube',
-    '/profile/': '.lp-prof figure',
-    '/mocktail/': 'figure.lp-table, .lp-prof figure',
+    '/mocktail/': 'figure.lp-table',
     '/reservation/': '.lp-band .lp-scards',
     '/faq/': '.lp-faq-list',
     '/policy/': '.page-content',
@@ -142,20 +141,39 @@
         f.querySelector('small').textContent = HINTS[key] || '';
         box.append(f);
       }
+      // 講師の写真（3ページ共通）
+      state.teacherPhoto = null;
+      const ph = document.createElement('div');
+      ph.className = 'modal__field modal__photo';
+      ph.innerHTML = '<span>講師の写真（トップ・講師について・モクテル講座で共通）</span><div class="modal__photo-row"><img alt=""><button type="button" class="btn">写真を選ぶ</button></div><small>縦長（4:5くらい）に切り抜かれます。お顔が上の方・真ん中にある写真がおすすめです。</small>';
+      ph.querySelector('img').src = links.teacher_photo || '';
+      ph.querySelector('button').addEventListener('click', () => $('#teacher-file').click());
+      box.append(ph);
       $('#links').showModal();
     } catch (e) { toast(e.message, true); }
   });
   $('#links-cancel').addEventListener('click', () => $('#links').close());
+  $('#teacher-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const { dataUrl, base64 } = await shrink(file);
+      state.teacherPhoto = base64;
+      $('#links-fields .modal__photo img').src = dataUrl;
+    } catch (err) { $('#links-msg').textContent = err.message; }
+  });
   $('#links-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const links = {};
-    $('#links-fields').querySelectorAll('input').forEach((i) => (links[i.name] = i.value.trim()));
+    $('#links-fields').querySelectorAll('input[name]').forEach((i) => (links[i.name] = i.value.trim()));
     const btn = $('#links-save');
     btn.disabled = true; $('#links-msg').textContent = '保存しています…';
     try {
-      const r = await api('/api/links', { body: { links } });
+      const r = await api('/api/links', { body: { links, teacherPhoto: state.teacherPhoto } });
+      state.teacherPhoto = null;
       $('#links').close();
-      toast(r.files ? `${r.files}ページのリンクを変えました。1〜2分でサイトに反映されます` : '変更はありませんでした');
+      toast(r.files ? `${r.files}ページを変えました。1〜2分でサイトに反映されます` : '変更はありませんでした');
       if (r.files) load(state.path); // 開いているページも新しい内容で読み直す
     } catch (err) { $('#links-msg').textContent = err.message; }
     btn.disabled = false;

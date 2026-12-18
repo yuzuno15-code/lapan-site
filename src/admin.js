@@ -21,7 +21,7 @@ const COOKIE = 'lp_admin';
 
 /** 編集できるページ（/admin/ の一覧にも使う） */
 export const EDIT_PAGES = [
-  ['/', 'トップページ（スライダー・講師写真・Instagram）'],
+  ['/', 'トップページ（スライダー・Instagram）'],
   ['/schedule/', 'レッスン日程と料金'],
   ['/1day-lesson/', '1dayレッスン｜パン（過去のレッスン・スライダー）'],
   ['/1day-lesson-sweets/', '1dayレッスン｜お菓子（過去のレッスン・スライダー）'],
@@ -30,21 +30,20 @@ export const EDIT_PAGES = [
   ['/kids-cooking/', 'こども教室｜お料理クラス（スライダー）'],
   ['/kids-sweets/', 'こども教室｜お菓子クラス（スライダー）'],
   ['/voice/', '生徒様の声（動画・声）'],
-  ['/profile/', '講師について（写真）'],
-  ['/mocktail/', 'モクテルマイスター®講座（受講要項・写真）'],
+  ['/mocktail/', 'モクテルマイスター®講座（受講要項）'],
   ['/reservation/', 'ご予約について（クレジットカードの場合）'],
   ['/faq/', 'よくある質問'],
   ['/policy/', 'レッスンポリシー'],
   ['/kids-policy/', 'こども教室 レッスンポリシー'],
 ];
 
-/** サイト全体で一括で変えるリンク（site/admin/links.json に今の値を持つ） */
+/** サイト全体で一括で変えるリンク（今の値は site/admin/settings.json） */
 export const SITE_LINKS = [
   ['line_adult', 'LINE（大人のレッスン）'],
   ['line_kids', 'LINE（こども教室）'],
   ['reserve_1day', '1dayレッスンの予約ページ'],
 ];
-const LINKS_PATH = 'site/admin/links.json';
+const LINKS_PATH = 'site/admin/settings.json'; // サイト全体の設定（リンクと講師の写真）の今の値
 
 export function isAdminApi(pathname) {
   return pathname.startsWith('/api/');
@@ -187,15 +186,24 @@ async function getLinks(env) {
 const attr = (u) => u.replace(/&/g, '&amp;').replace(/"/g, '%22').replace(/</g, '%3C').replace(/>/g, '%3E');
 
 async function saveLinks(request, env) {
-  const { links: next } = await request.json();
+  const { links: next, teacherPhoto } = await request.json();
   const cur = await readLinks(env);
   const changes = [];
+  // 講師の写真（トップ・講師について・モクテルで共通）
+  let photo = null;
+  if (teacherPhoto) {
+    if (!/^[A-Za-z0-9+/=]+$/.test(teacherPhoto) || teacherPhoto.length > 8_000_000) throw new Error('写真が正しくありません');
+    const d = new Date(Date.now() + 9 * 3600 * 1000); // 日本時間
+    const p2 = (n) => String(n).padStart(2, '0');
+    const name = `teacher-${d.getUTCFullYear()}${p2(d.getUTCMonth() + 1)}${p2(d.getUTCDate())}-${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}${p2(d.getUTCSeconds())}.jpg`;
+    photo = { from: cur.teacher_photo, to: `/wp-content/uploads/${d.getUTCFullYear()}/${p2(d.getUTCMonth() + 1)}/${name}`, base64: teacherPhoto };
+  }
   for (const [key] of SITE_LINKS) {
     const v = String((next || {})[key] || '').trim();
     if (!/^https:\/\/[^\s"<>]+$/.test(v)) throw new Error('リンクは https:// から始まる URL を入れてください');
     if (v !== cur[key]) changes.push([key, cur[key], v]);
   }
-  if (!changes.length) return json({ ok: true, files: 0 });
+  if (!changes.length && !photo) return json({ ok: true, files: 0 });
 
   // サイトの HTML をまとめて読む（GraphQL 1回）
   const q = `query { repository(owner:"${REPO.split('/')[0]}", name:"${REPO.split('/')[1]}") { object(expression:"${BRANCH}:site") {
@@ -216,19 +224,35 @@ async function saveLinks(request, env) {
     if (!blob || blob.text == null || blob.isTruncated) continue;
     let t = blob.text;
     for (const [, from, to] of changes) t = t.split(`href="${attr(from)}"`).join(`href="${attr(to)}"`);
+    if (photo) t = swapPhoto(t, photo.from, photo.to);
     if (t !== blob.text) { tree.push({ path, mode: '100644', type: 'blob', content: t }); count++; }
   }
   const merged = { ...cur };
   for (const [key, , to] of changes) merged[key] = to;
+  if (photo) {
+    const blob = await gh(env, `/repos/${REPO}/git/blobs`, { content: photo.base64, encoding: 'base64' });
+    tree.push({ path: 'site' + photo.to, mode: '100644', type: 'blob', sha: blob.sha });
+    merged.teacher_photo = photo.to;
+  }
   tree.push({ path: LINKS_PATH, mode: '100644', type: 'blob', content: JSON.stringify(merged, null, 2) + '\n' });
 
   const ref = await gh(env, `/repos/${REPO}/git/ref/heads/${BRANCH}`);
   const base = await gh(env, `/repos/${REPO}/git/commits/${ref.object.sha}`);
   const t = await gh(env, `/repos/${REPO}/git/trees`, { base_tree: base.tree.sha, tree });
-  const names = changes.map(([k]) => (SITE_LINKS.find(([x]) => x === k) || [])[1]).join('・');
-  const c = await gh(env, `/repos/${REPO}/git/commits`, { message: `編集画面から「${names}」のリンクを変更（${count}ページ）`, tree: t.sha, parents: [ref.object.sha] });
+  const names = [...changes.map(([k]) => (SITE_LINKS.find(([x]) => x === k) || [])[1]), ...(photo ? ['講師の写真'] : [])].join('・');
+  const c = await gh(env, `/repos/${REPO}/git/commits`, { message: `編集画面から「${names}」を変更（${count}ページ）`, tree: t.sha, parents: [ref.object.sha] });
   await gh(env, `/repos/${REPO}/git/refs/heads/${BRANCH}`, { sha: c.sha }, 'PATCH');
   return json({ ok: true, files: count, links: merged });
+}
+
+/** 講師の写真：from と同じ写真（大きさ違い -969x1024 なども含む）の <img> を to に差し替える */
+export function swapPhoto(html, from, to) {
+  if (!from) return html;
+  const stem = from.replace(/\.(jpe?g|png|webp)$/i, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`<img\\b[^>]*\\ssrc="${stem}(?:-\\d+x\\d+)?\\.(?:jpe?g|png|webp)"[^>]*>`, 'gi');
+  return html.replace(re, (tag) => tag
+    .replace(/\s(?:srcset|sizes|width|height)="[^"]*"/g, '')
+    .replace(/\ssrc="[^"]*"/, ` src="${to}"`));
 }
 
 /** 保存する本文に、元に無いスクリプトが入っていないか */

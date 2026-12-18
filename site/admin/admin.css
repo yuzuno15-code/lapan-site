@@ -57,3 +57,5 @@ html,body{margin:0;height:100%;font-family:"Hiragino Sans","Noto Sans JP",system
 .modal__field small{color:#8a8178;font-size:11px}
 .modal__msg{margin:0;font-size:13px;color:#b3473a;min-height:1em}
 .modal__btns{display:flex;justify-content:flex-end;gap:10px}
+.modal__photo-row{display:flex;align-items:center;gap:14px}
+.modal__photo-row img{width:88px;aspect-ratio:4/5;object-fit:cover;border-radius:10px;background:#eee}

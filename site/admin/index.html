@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>La・Pan 編集画面</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="stylesheet" href="/admin/admin.css?v=3">
+<link rel="stylesheet" href="/admin/admin.css?v=4">
 </head>
 <body>
 
@@ -62,7 +62,7 @@
 <dialog id="links" class="modal">
   <form id="links-form" method="dialog" class="modal__box">
     <h2 class="modal__ttl">サイト全体の設定</h2>
-    <p class="modal__lead">ここを変えると、すべてのページのボタンやリンクがまとめて変わります。</p>
+    <p class="modal__lead">ここを変えると、すべてのページのボタン・リンク・講師の写真がまとめて変わります。</p>
     <div id="links-fields" class="modal__fields"></div>
     <p id="links-msg" class="modal__msg" role="alert"></p>
     <div class="modal__btns">
@@ -72,9 +72,10 @@
   </form>
 </dialog>
 
+<input type="file" id="teacher-file" accept="image/jpeg,image/png,image/webp,image/heic" hidden>
 <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/heic" hidden>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="/admin/admin.js?v=3"></script>
+<script src="/admin/admin.js?v=4"></script>
 </body>
 </html>
