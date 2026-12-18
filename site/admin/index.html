@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>La・Pan 編集画面</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="stylesheet" href="/admin/admin.css?v=4">
+<link rel="stylesheet" href="/admin/admin.css?v=5">
 </head>
 <body>
 
@@ -38,6 +38,7 @@
       </div>
     </div>
     <div class="bar__right">
+      <label id="price-toggle" class="bar__toggle" hidden><input type="checkbox"> 価格を表示する</label>
       <span id="status" class="bar__status" aria-live="polite"></span>
       <button type="button" id="open-links" class="btn">サイト全体の設定</button>
       <button type="button" id="undo" class="btn" disabled>元に戻す</button>
@@ -77,6 +78,6 @@
 <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/heic" hidden>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="/admin/admin.js?v=10"></script>
+<script src="/admin/admin.js?v=11"></script>
 </body>
 </html>

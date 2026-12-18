@@ -188,8 +188,25 @@
   });
 
   /* ---------- ページの読み込み ---------- */
+  /* ---------- 価格の表示・非表示（オーダーメイドお菓子） ---------- */
+  const PRICE_SEL = '.lp-menu-grid, p.lp-menu-foot';
+  function syncPriceToggle() {
+    const root = state.doc && pageRoot(state.doc);
+    const has = !!root && !!root.querySelector('.lp-price');
+    $('#price-toggle').hidden = !has;
+    if (has) $('#price-toggle input').checked = !root.querySelector('.lp-menu-grid.lp-price-off');
+  }
+  $('#price-toggle input').addEventListener('change', (e) => {
+    const root = pageRoot(state.doc);
+    snapshot();
+    root.querySelectorAll(PRICE_SEL).forEach((el) => el.classList.toggle('lp-price-off', !e.target.checked));
+    setDirty(true);
+    toast(e.target.checked ? '価格を表示します。「保存して公開」で反映されます' : '価格を隠します。「保存して公開」で反映されます（価格は消えずに残ります）');
+  });
+
   async function load(path) {
     $('#loading').hidden = false;
+    $('#price-toggle').hidden = true;
     $('#help-marker').hidden = path !== '/voice/';
     try {
       const { html, sha } = await api('/api/source?path=' + encodeURIComponent(path));
@@ -198,7 +215,7 @@
       $('#view').href = path;
       history.replaceState(null, '', '?page=' + encodeURIComponent(path));
       const frame = $('#frame');
-      frame.onload = () => { setup(frame.contentDocument); $('#loading').hidden = true; setDirty(false); };
+      frame.onload = () => { setup(frame.contentDocument); syncPriceToggle(); $('#loading').hidden = true; setDirty(false); };
       frame.srcdoc = prepare(html);
     } catch (e) {
       $('#loading').hidden = true;
@@ -239,6 +256,7 @@
       .ed-tools button:hover{background:rgba(255,255,255,.18)}
       .ed-tools button.is-del:hover{background:#b3473a}
       .ed-rep-hover{outline:2px dashed #8b6e54!important;outline-offset:4px}
+      .lp-price-off .lp-price,.lp-menu-foot.lp-price-off{opacity:.35}
       .ed-mtools{position:absolute;z-index:99999;background:#3a3630;border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.25);font:12px/1 "Hiragino Sans",system-ui,sans-serif}
       .ed-mtools button{font:inherit;border:0;background:none;color:#fff;padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
       .ed-mtools button:hover{background:rgba(255,255,255,.18)}
@@ -250,6 +268,7 @@
   function setup(doc) {
     state.doc = doc;
     const root = pageRoot(doc);
+    doc.body.classList.add('ed-mode'); // 隠している価格も編集画面では薄く見せる
     if (!root) { toast('このページは編集できません（本文が見つかりません）', true); return; }
     root.querySelectorAll('details').forEach((d) => { if (d.open) d.dataset.edOpen = '1'; d.open = true; });
     bind(root);
@@ -644,6 +663,7 @@
     root.innerHTML = html;
     root.querySelectorAll('.ed-rep-hover').forEach((e) => e.classList.remove('ed-rep-hover'));
     bind(root); setDirty(true);
+    syncPriceToggle();
     $('#undo').disabled = !state.undo.length;
   });
 
