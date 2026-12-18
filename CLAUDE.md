@@ -9,7 +9,7 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 ## トークン節約のルール（必ず守る）
 
 - HTML を丸ごと読まない。`grep -n` や短い python で該当箇所だけ抜き出して編集する（1ページ約10万字ある）。
-- スクリーンショット・HTML プレビュー（artifact）は、ユーザーが求めたとき／レイアウトを大きく変えたときだけ。文字の差し替えだけなら作らない。
+- **プレビュー画像（スクリーンショット・HTML プレビュー・artifact）はユーザーに送らない。** 送るのはユーザーが求めたときだけ。表示の確認は自分で行い、結果は文章で短く報告する（2026/12/18 ユーザーの指示）。
 - 写真はユーザーがファイル名で指定したものだけ取得する。フォルダ全体を見て選ぶのは頼まれたときだけ。
 - 返信は短く。やったこと・PR の URL・確認してほしいことだけ。
 
@@ -23,7 +23,7 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 | `site/wp-content/themes/lapan/assets/js/main.js` | スクロールアニメーション・スライダー・メニュー |
 | `site/wp-content/uploads/2026/MM/` | 画像。新しい画像は `2026/12/` に横1200px程度・JPEG品質82前後で置く |
 | `site/note/note-widget.js` + `src/worker.js` | note の記事を自動表示（トップのお知らせ、1dayパン／お菓子の「次回のメニュー」）。note のID（`haru1867`）・マガジン（パン `mc1e3b5ddf4b5`／お菓子 `m9397247ee0ae`）は `src/worker.js` 先頭 |
-| `src/admin.js` + `site/admin/` | **編集画面**（/admin/）。櫛間さんがパスワードでログインし、決められた場所だけをクリックで直す（`site/admin/admin.js` の `ZONES`）。対象は `src/admin.js` の `EDIT_PAGES`（14ページ）：トップ（スライダー・Instagram写真12枚）、各ページのスライダー（写真の差し替え・追加・削除、2周目と `--count` は自動で作り直す）、日程と料金・モクテルの表、1dayの過去のレッスン、オーダーメイドのメニュー、生徒さまの声（タイトル・文章・プロフィール、YouTube の差し替え、大人の声のマーカー `mark.lp-marker` の付け外し：1件に1か所）、予約のクレジットカード3ブロック、FAQ、ポリシー2ページ。見出し・ボタン・緑の帯は `LOCK_SEL` で直せない（例外は `UNLOCK_SEL`）。トップは `<main>`、ほかは `.page-content` の中を保存する。保存すると Worker が GitHub の **main に直接コミット**（画像は `wp-content/uploads/年/月/edit-…jpg`、横1200px・JPEG 0.82）→ 自動で公開。「サイト全体の設定」で LINE（大人・こども）・1dayの予約ページのリンクと**講師の写真**（トップ・講師について・モクテルで共通。大きさ違いのファイル名 `-969x1024` なども含めて差し替える）を全ページ一括で変える（今の値は `site/admin/settings.json`。リンクや講師の写真を手で変えたらここも合わせる）。Cloudflare のシークレット `ADMIN_PASSWORD`・`GITHUB_TOKEN` が必要 |
+| `src/admin.js` + `site/admin/` | **編集画面**（/admin/）。櫛間さんがパスワードでログインし、決められた場所だけをクリックで直す（`site/admin/admin.js` の `ZONES`）。対象は `src/admin.js` の `EDIT_PAGES`（14ページ）：トップ（スライダー・Instagram写真12枚）、各ページのスライダー（写真の差し替え・追加・削除、2周目と `--count` は自動で作り直す）、日程と料金・モクテルの表、1dayの過去のレッスン、オーダーメイドのメニュー、生徒さまの声（タイトル・文章・プロフィール、YouTube の差し替え、大人の声のマーカー `mark.lp-marker` の付け外し：1件に1か所）、予約のクレジットカード3ブロック、FAQ、ポリシー2ページ。見出し・ボタン・緑の帯は `LOCK_SEL` で直せない（例外は `UNLOCK_SEL`）。トップは `<main>`、ほかは `.page-content` の中を保存する。保存すると Worker が GitHub の **main に直接コミット**（画像は `wp-content/uploads/年/月/edit-…jpg`、横1200px・JPEG 0.82）→ 自動で公開。「サイト全体の設定」で LINE（大人・こども）・1dayの予約ページ・ブログ（note）・Instagram・YouTube チャンネルのリンクと**講師の写真**（トップ・講師について・モクテルで共通。大きさ違いのファイル名 `-969x1024` なども含めて差し替える）を全ページ一括で変える（今の値は `site/admin/settings.json`。リンクや講師の写真を手で変えたらここも合わせる）。Cloudflare のシークレット `ADMIN_PASSWORD`・`GITHUB_TOKEN` が必要 |
 | `wrangler.jsonc` | Workers 設定（assets=site、`/note/*` と `/api/*` だけ Worker を通す） |
 | その他（`pages.json`, `wordpress-export.xml` など） | 11/30 時点の WordPress バックアップ。サイトには使わない |
 
@@ -82,7 +82,7 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 5. 修正後のスクリーンショットを同じ幅・同じ条件で撮り、前後を並べて比較する
 6. Web デザイナーの目で自己評価する（画像の比率と大きさ、画像と文章のバランス、カラム数、余白、文字・改行、カードの高さ、ボタン位置、見出しの飾り、ページ全体の統一感）。問題が残れば直して再確認
 7. 共通 CSS を変えたときは、影響する全ページ・全幅を再確認する
-8. 前後の画像と変更内容をユーザーに見せ、承認を得る
+8. 変更内容と確認結果を文章でユーザーに伝え、承認を得る（画像はユーザーが求めたときだけ送る）
 9. 承認された変更だけ PR にする。PR の作成を承認依頼の代わりにしない。承認前に PR・マージ・デプロイをしない
 
 ### 確認のしかた

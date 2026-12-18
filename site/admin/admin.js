@@ -128,6 +128,9 @@
     line_adult: 'LINE公式アカウントの「友だち追加」のリンク（https://lin.ee/… ）',
     line_kids: 'こども教室用の LINE公式アカウントのリンク',
     reserve_1day: '1dayレッスンの予約ページのリンク（https://select-type.com/… など）',
+    blog: 'ブログのリンク（https://note.com/… ）。別の note アカウントに変えるときは、お知らせ・次回のメニューの自動表示も切り替えが必要なのでご相談ください',
+    instagram: 'Instagram のプロフィールのリンク（https://www.instagram.com/… ）。トップとよくある質問に入っています',
+    youtube: 'YouTube チャンネルのリンク（https://www.youtube.com/@… ）。トップに入っています',
   };
   $('#open-links').addEventListener('click', async () => {
     if (state.dirty && !confirm('このページに保存していない変更があります。先に「保存して公開」をおすすめします。このまま開きますか？')) return;

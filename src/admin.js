@@ -42,6 +42,9 @@ export const SITE_LINKS = [
   ['line_adult', 'LINE（大人のレッスン）'],
   ['line_kids', 'LINE（こども教室）'],
   ['reserve_1day', '1dayレッスンの予約ページ'],
+  ['blog', 'ブログ（note）'],
+  ['instagram', 'Instagram'],
+  ['youtube', 'YouTube チャンネル'],
 ];
 const LINKS_PATH = 'site/admin/settings.json'; // サイト全体の設定（リンクと講師の写真）の今の値
 
