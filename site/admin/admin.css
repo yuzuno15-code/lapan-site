@@ -44,3 +44,16 @@ html,body{margin:0;height:100%;font-family:"Hiragino Sans","Noto Sans JP",system
   .bar__center{display:none}
   .help{display:none}
 }
+
+/* サイト全体の設定 */
+.modal{border:0;border-radius:16px;padding:0;width:min(560px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal::backdrop{background:rgba(58,54,48,.45)}
+.modal__box{padding:28px 28px 24px;display:grid;gap:14px}
+.modal__ttl{margin:0;font-size:17px;letter-spacing:.08em}
+.modal__lead{margin:0;font-size:13px;color:var(--brown);line-height:1.7}
+.modal__fields{display:grid;gap:14px}
+.modal__field{display:grid;gap:6px;font-size:13px}
+.modal__field input{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;width:100%}
+.modal__field small{color:#8a8178;font-size:11px}
+.modal__msg{margin:0;font-size:13px;color:#b3473a;min-height:1em}
+.modal__btns{display:flex;justify-content:flex-end;gap:10px}

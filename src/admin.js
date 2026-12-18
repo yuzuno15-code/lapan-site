@@ -21,16 +21,30 @@ const COOKIE = 'lp_admin';
 
 /** 編集できるページ（/admin/ の一覧にも使う） */
 export const EDIT_PAGES = [
+  ['/', 'トップページ（スライダー・講師写真・Instagram）'],
   ['/schedule/', 'レッスン日程と料金'],
-  ['/1day-lesson/', '1dayレッスン｜パン（過去のレッスン）'],
-  ['/1day-lesson-sweets/', '1dayレッスン｜お菓子（過去のレッスン）'],
-  ['/order-lesson/', 'オーダーメイドレッスン｜パン（メニュー）'],
-  ['/order-lesson-sweets/', 'オーダーメイドレッスン｜お菓子（メニュー）'],
+  ['/1day-lesson/', '1dayレッスン｜パン（過去のレッスン・スライダー）'],
+  ['/1day-lesson-sweets/', '1dayレッスン｜お菓子（過去のレッスン・スライダー）'],
+  ['/order-lesson/', 'オーダーメイドレッスン｜パン（メニュー・スライダー）'],
+  ['/order-lesson-sweets/', 'オーダーメイドレッスン｜お菓子（メニュー・スライダー）'],
+  ['/kids-cooking/', 'こども教室｜お料理クラス（スライダー）'],
+  ['/kids-sweets/', 'こども教室｜お菓子クラス（スライダー）'],
+  ['/voice/', '生徒様の声（動画・声）'],
+  ['/profile/', '講師について（写真）'],
+  ['/mocktail/', 'モクテルマイスター®講座（受講要項・写真）'],
+  ['/reservation/', 'ご予約について（クレジットカードの場合）'],
   ['/faq/', 'よくある質問'],
   ['/policy/', 'レッスンポリシー'],
   ['/kids-policy/', 'こども教室 レッスンポリシー'],
-  ['/mocktail/', 'モクテルマイスター®講座（受講要項）'],
 ];
+
+/** サイト全体で一括で変えるリンク（site/admin/links.json に今の値を持つ） */
+export const SITE_LINKS = [
+  ['line_adult', 'LINE（大人のレッスン）'],
+  ['line_kids', 'LINE（こども教室）'],
+  ['reserve_1day', '1dayレッスンの予約ページ'],
+];
+const LINKS_PATH = 'site/admin/links.json';
 
 export function isAdminApi(pathname) {
   return pathname.startsWith('/api/');
@@ -43,9 +57,11 @@ export async function handleAdminApi(request, env) {
     if (p === '/api/login' && request.method === 'POST') return await login(request, env);
     if (p === '/api/logout' && request.method === 'POST') return json({ ok: true }, 200, { 'Set-Cookie': `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict` });
     if (!(await isLoggedIn(request, env))) return json({ error: 'ログインしてください' }, 401);
-    if (p === '/api/me') return json({ ok: true, pages: EDIT_PAGES });
+    if (p === '/api/me') return json({ ok: true, pages: EDIT_PAGES, links: SITE_LINKS });
     if (p === '/api/source' && request.method === 'GET') return await source(url, env);
     if (p === '/api/save' && request.method === 'POST') return await save(request, env);
+    if (p === '/api/links' && request.method === 'GET') return await getLinks(env);
+    if (p === '/api/links' && request.method === 'POST') return await saveLinks(request, env);
     return json({ error: 'not found' }, 404);
   } catch (e) {
     return json({ error: String(e && e.message || e) }, 500);
@@ -115,7 +131,7 @@ async function save(request, env) {
   if (cur.sha !== sha) return json({ error: 'このページは別の場所で更新されています。ページを開き直してから、もう一度直してください。' }, 409);
   const html = b64decode(cur.content);
 
-  const range = findPageContent(html);
+  const range = findPageContent(html) || findMain(html);
   if (!range) throw new Error('ページの本文の場所が見つかりません');
   checkScripts(html.slice(range.start, range.end), content);
   const next = html.slice(0, range.start) + content + html.slice(range.end);
@@ -146,6 +162,73 @@ export function findPageContent(html) {
     if (depth === 0) return { start, end: m.index };
   }
   return null;
+}
+
+/** トップページなど page-content が無いページは <main> の中身 */
+export function findMain(html) {
+  const open = html.match(/<main\b[^>]*>/);
+  if (!open) return null;
+  const start = open.index + open[0].length;
+  const end = html.indexOf('</main>', start);
+  return end < 0 ? null : { start, end };
+}
+
+/* ---------- サイト全体のリンク（LINE・1dayの予約） ---------- */
+
+async function readLinks(env) {
+  const f = await gh(env, `/repos/${REPO}/contents/${LINKS_PATH}?ref=${BRANCH}`);
+  return JSON.parse(b64decode(f.content));
+}
+
+async function getLinks(env) {
+  return json({ links: await readLinks(env) });
+}
+
+const attr = (u) => u.replace(/&/g, '&amp;').replace(/"/g, '%22').replace(/</g, '%3C').replace(/>/g, '%3E');
+
+async function saveLinks(request, env) {
+  const { links: next } = await request.json();
+  const cur = await readLinks(env);
+  const changes = [];
+  for (const [key] of SITE_LINKS) {
+    const v = String((next || {})[key] || '').trim();
+    if (!/^https:\/\/[^\s"<>]+$/.test(v)) throw new Error('リンクは https:// から始まる URL を入れてください');
+    if (v !== cur[key]) changes.push([key, cur[key], v]);
+  }
+  if (!changes.length) return json({ ok: true, files: 0 });
+
+  // サイトの HTML をまとめて読む（GraphQL 1回）
+  const q = `query { repository(owner:"${REPO.split('/')[0]}", name:"${REPO.split('/')[1]}") { object(expression:"${BRANCH}:site") {
+    ... on Tree { entries { name type object {
+      ... on Blob { text isTruncated }
+      ... on Tree { entries { name type object { ... on Blob { text isTruncated } } } } } } } } } }`;
+  const r = await gh(env, '/graphql', { query: q });
+  const files = [];
+  for (const e of r.data.repository.object.entries) {
+    if (e.type === 'blob' && e.name.endsWith('.html')) files.push([`site/${e.name}`, e.object]);
+    if (e.type === 'tree' && e.object && e.object.entries) {
+      for (const c of e.object.entries) if (c.type === 'blob' && c.name.endsWith('.html')) files.push([`site/${e.name}/${c.name}`, c.object]);
+    }
+  }
+  const tree = [];
+  let count = 0;
+  for (const [path, blob] of files) {
+    if (!blob || blob.text == null || blob.isTruncated) continue;
+    let t = blob.text;
+    for (const [, from, to] of changes) t = t.split(`href="${attr(from)}"`).join(`href="${attr(to)}"`);
+    if (t !== blob.text) { tree.push({ path, mode: '100644', type: 'blob', content: t }); count++; }
+  }
+  const merged = { ...cur };
+  for (const [key, , to] of changes) merged[key] = to;
+  tree.push({ path: LINKS_PATH, mode: '100644', type: 'blob', content: JSON.stringify(merged, null, 2) + '\n' });
+
+  const ref = await gh(env, `/repos/${REPO}/git/ref/heads/${BRANCH}`);
+  const base = await gh(env, `/repos/${REPO}/git/commits/${ref.object.sha}`);
+  const t = await gh(env, `/repos/${REPO}/git/trees`, { base_tree: base.tree.sha, tree });
+  const names = changes.map(([k]) => (SITE_LINKS.find(([x]) => x === k) || [])[1]).join('・');
+  const c = await gh(env, `/repos/${REPO}/git/commits`, { message: `編集画面から「${names}」のリンクを変更（${count}ページ）`, tree: t.sha, parents: [ref.object.sha] });
+  await gh(env, `/repos/${REPO}/git/refs/heads/${BRANCH}`, { sha: c.sha }, 'PATCH');
+  return json({ ok: true, files: count, links: merged });
 }
 
 /** 保存する本文に、元に無いスクリプトが入っていないか */
