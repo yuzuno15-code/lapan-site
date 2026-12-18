@@ -337,7 +337,8 @@
     if (BOLD_HEAD_PAGES.includes(state.path)) {
       root.querySelectorAll('p').forEach((p) => {
         const kids = [...p.childNodes].filter((n) => !(n.nodeType === 3 && !n.textContent.trim()));
-        if (kids.length === 1 && kids[0].nodeType === 1 && /^(STRONG|B)$/.test(kids[0].tagName)) p.classList.add('ed-locked');
+        // 対象年齢（〜歳）が書いてある太字の段落（「2. 対象」の①②）は、年齢や時間が変わることがあるので直せるままにする
+        if (kids.length === 1 && kids[0].nodeType === 1 && /^(STRONG|B)$/.test(kids[0].tagName) && !/歳/.test(p.textContent)) p.classList.add('ed-locked');
       });
     }
     const cands = [...root.querySelectorAll(TEXT_SEL)].filter((el) =>
