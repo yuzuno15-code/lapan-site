@@ -40,6 +40,9 @@
   const LOCK_SEL = 'h1,h2,h3,h4,h5,h6,.lp-line-txt,.wp-block-buttons,.lp-btns,.lp-panel,a.wp-block-button__link,a.btn-line,.lp-more-wrap,.lp-scard-num,.lp-band-label,.lp-voice-no';
   // 見出しでも直してよいもの（生徒さまの声のタイトル、予約の手順のタイトル）
   const UNLOCK_SEL = 'h3.lp-voice-ttl,h3.lp-scard-ttl';
+  // マーカー（黄色い線）を付けられる文章：生徒さまの声の大人の声（1件に1か所）
+  const MARK_P_SEL = '.lp-voices-line p[data-ed-text]:not(.lp-voice-who):not(.lp-voice-no)';
+  const MARK_CARD_SEL = '.lp-voices-line > .wp-block-column';
   // 太字だけの段落を小見出しとして扱い、直せないようにするページ
   const BOLD_HEAD_PAGES = ['/policy/', '/kids-policy/'];
   // 追加・削除しない場所（中身の書き換えだけ）
@@ -184,6 +187,7 @@
   /* ---------- ページの読み込み ---------- */
   async function load(path) {
     $('#loading').hidden = false;
+    $('#help-marker').hidden = path !== '/voice/';
     try {
       const { html, sha } = await api('/api/source?path=' + encodeURIComponent(path));
       state.path = path; state.sha = sha; state.uploads.clear(); state.undo = [];
@@ -232,6 +236,9 @@
       .ed-tools button:hover{background:rgba(255,255,255,.18)}
       .ed-tools button.is-del:hover{background:#b3473a}
       .ed-rep-hover{outline:2px dashed #8b6e54!important;outline-offset:4px}
+      .ed-mtools{position:absolute;z-index:99999;background:#3a3630;border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.25);font:12px/1 "Hiragino Sans",system-ui,sans-serif}
+      .ed-mtools button{font:inherit;border:0;background:none;color:#fff;padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+      .ed-mtools button:hover{background:rgba(255,255,255,.18)}
     </style>`;
     return html.replace(/<\/head>/i, css + '</head>');
   }
@@ -295,6 +302,76 @@
       tools.hidden = true; item.classList.remove('ed-rep-hover'); cur = null;
       bind(root); setDirty(true);
     });
+
+    setupMarker(doc, root);
+  }
+
+  /* ---------- マーカー（生徒さまの声） ---------- */
+  function setupMarker(doc, root) {
+    const bar = doc.createElement('div');
+    bar.className = 'ed-mtools';
+    bar.hidden = true;
+    bar.innerHTML = '<button type="button"></button>';
+    doc.body.append(bar);
+    const btn = bar.querySelector('button');
+    let action = null;
+    bar.addEventListener('mousedown', (e) => e.preventDefault()); // 選んだ範囲を消さない
+
+    const place = (rect) => {
+      const w = doc.defaultView;
+      bar.hidden = false;
+      bar.style.top = Math.max(0, rect.top + w.scrollY - 40) + 'px';
+      bar.style.left = Math.max(4, rect.left + w.scrollX + rect.width / 2 - bar.offsetWidth / 2) + 'px';
+    };
+    const update = () => {
+      action = null; bar.hidden = true;
+      const sel = doc.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const r = sel.getRangeAt(0);
+      const el = (n) => (n.nodeType === 1 ? n : n.parentElement);
+      const p = el(r.commonAncestorContainer).closest(MARK_P_SEL);
+      if (!p || !root.contains(p)) return;
+      const markAt = el(r.startContainer).closest('mark.lp-marker');
+      if (markAt && (r.collapsed || markAt.contains(r.endContainer))) {
+        action = () => unwrapMark(markAt);
+        btn.textContent = 'マーカーを外す';
+        place(markAt.getBoundingClientRect());
+        return;
+      }
+      if (r.collapsed || !sel.toString().trim()) return;
+      action = () => addMark(p, r);
+      btn.textContent = 'マーカーを付ける';
+      place(r.getBoundingClientRect());
+    };
+    doc.addEventListener('selectionchange', update);
+    btn.addEventListener('click', () => { if (action) { action(); bar.hidden = true; } });
+  }
+
+  function unwrapMark(m) {
+    snapshot();
+    m.replaceWith(...m.childNodes);
+    setDirty(true);
+  }
+
+  function addMark(p, range) {
+    const doc = state.doc;
+    const card = p.closest(MARK_CARD_SEL) || p;
+    const old = card.querySelector('mark.lp-marker');
+    if (old && !confirm('この声には、すでにマーカーがあります。前のマーカーを外して、新しく付けますか？')) return;
+    const text = range.toString();
+    snapshot();
+    // 選んだ部分の中にあるマーカーは外してから、新しく囲む
+    const frag = range.extractContents();
+    frag.querySelectorAll('mark.lp-marker').forEach((m) => m.replaceWith(...m.childNodes));
+    const mark = doc.createElement('mark');
+    mark.className = 'lp-marker';
+    mark.append(frag);
+    range.insertNode(mark);
+    if (old && old.isConnected && old !== mark) old.replaceWith(...old.childNodes);
+    doc.getSelection().removeAllRanges();
+    setDirty(true);
+    const len = text.trim().length;
+    toast(len > 25 ? `マーカーを付けました（${len}文字）。10〜20文字くらいがおすすめです` : 'マーカーを付けました。「保存して公開」で反映されます');
   }
 
   function bind(root) {
@@ -575,6 +652,7 @@
     root.querySelectorAll('.ed-rep-hover').forEach((e) => e.classList.remove('ed-rep-hover'));
     root.querySelectorAll('.ed-locked').forEach((e) => e.classList.remove('ed-locked'));
     root.querySelectorAll('.ed-sum').forEach((w) => w.replaceWith(...w.childNodes));
+    root.querySelectorAll('mark.lp-marker').forEach((m) => { if (!m.textContent.trim()) m.remove(); });
     root.querySelectorAll('.ed-video-btn').forEach((b) => b.remove());
     root.querySelectorAll('.ed-video').forEach((f) => f.classList.remove('ed-video'));
     root.querySelectorAll('[class=""]').forEach((e) => e.removeAttribute('class'));
