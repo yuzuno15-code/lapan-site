@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>La・Pan 編集画面</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="stylesheet" href="/admin/admin.css?v=2">
+<link rel="stylesheet" href="/admin/admin.css?v=4">
 </head>
 <body>
 
@@ -39,6 +39,7 @@
     </div>
     <div class="bar__right">
       <span id="status" class="bar__status" aria-live="polite"></span>
+      <button type="button" id="open-links" class="btn">サイト全体の設定</button>
       <button type="button" id="undo" class="btn" disabled>元に戻す</button>
       <a id="view" class="btn" target="_blank" rel="noopener">サイトで見る</a>
       <button type="button" id="save" class="btn btn--main" disabled>保存して公開</button>
@@ -57,9 +58,24 @@
   </div>
 </section>
 
+<!-- サイト全体の設定（LINE・1dayの予約） -->
+<dialog id="links" class="modal">
+  <form id="links-form" method="dialog" class="modal__box">
+    <h2 class="modal__ttl">サイト全体の設定</h2>
+    <p class="modal__lead">ここを変えると、すべてのページのボタン・リンク・講師の写真がまとめて変わります。</p>
+    <div id="links-fields" class="modal__fields"></div>
+    <p id="links-msg" class="modal__msg" role="alert"></p>
+    <div class="modal__btns">
+      <button type="button" id="links-cancel" class="btn">やめる</button>
+      <button type="submit" id="links-save" class="btn btn--main">保存して公開</button>
+    </div>
+  </form>
+</dialog>
+
+<input type="file" id="teacher-file" accept="image/jpeg,image/png,image/webp,image/heic" hidden>
 <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/heic" hidden>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="/admin/admin.js?v=2"></script>
+<script src="/admin/admin.js?v=4"></script>
 </body>
 </html>

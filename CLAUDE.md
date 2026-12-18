@@ -23,7 +23,7 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 | `site/wp-content/themes/lapan/assets/js/main.js` | スクロールアニメーション・スライダー・メニュー |
 | `site/wp-content/uploads/2026/MM/` | 画像。新しい画像は `2026/12/` に横1200px程度・JPEG品質82前後で置く |
 | `site/note/note-widget.js` + `src/worker.js` | note の記事を自動表示（トップのお知らせ、1dayパン／お菓子の「次回のメニュー」）。note のID（`haru1867`）・マガジン（パン `mc1e3b5ddf4b5`／お菓子 `m9397247ee0ae`）は `src/worker.js` 先頭 |
-| `src/admin.js` + `site/admin/` | **編集画面**（/admin/）。櫛間さんがパスワードでログインし、決められた場所だけをクリックで直す（`site/admin/admin.js` の `ZONES`：日程と料金・モクテルの表、1dayの過去のレッスンのカード、オーダーメイドのメニューと注記、FAQ の質問と回答、ポリシー2ページの本文。見出し・ボタン・緑の帯は `LOCK_SEL` で直せない）。保存すると Worker が GitHub の **main に直接コミット**（画像は `wp-content/uploads/年/月/edit-…jpg`、横1200px・JPEG 0.82）→ 自動で公開。Cloudflare のシークレット `ADMIN_PASSWORD`・`GITHUB_TOKEN` が必要。編集できるページは `src/admin.js` の `EDIT_PAGES`（9ページ） |
+| `src/admin.js` + `site/admin/` | **編集画面**（/admin/）。櫛間さんがパスワードでログインし、決められた場所だけをクリックで直す（`site/admin/admin.js` の `ZONES`）。対象は `src/admin.js` の `EDIT_PAGES`（14ページ）：トップ（スライダー・Instagram写真12枚）、各ページのスライダー（写真の差し替え・追加・削除、2周目と `--count` は自動で作り直す）、日程と料金・モクテルの表、1dayの過去のレッスン、オーダーメイドのメニュー、生徒様の声（タイトル・文章・プロフィール、YouTube の差し替え）、予約のクレジットカード3ブロック、FAQ、ポリシー2ページ。見出し・ボタン・緑の帯は `LOCK_SEL` で直せない（例外は `UNLOCK_SEL`）。トップは `<main>`、ほかは `.page-content` の中を保存する。保存すると Worker が GitHub の **main に直接コミット**（画像は `wp-content/uploads/年/月/edit-…jpg`、横1200px・JPEG 0.82）→ 自動で公開。「サイト全体の設定」で LINE（大人・こども）・1dayの予約ページのリンクと**講師の写真**（トップ・講師について・モクテルで共通。大きさ違いのファイル名 `-969x1024` なども含めて差し替える）を全ページ一括で変える（今の値は `site/admin/settings.json`。リンクや講師の写真を手で変えたらここも合わせる）。Cloudflare のシークレット `ADMIN_PASSWORD`・`GITHUB_TOKEN` が必要 |
 | `wrangler.jsonc` | Workers 設定（assets=site、`/note/*` と `/api/*` だけ Worker を通す） |
 | その他（`pages.json`, `wordpress-export.xml` など） | 11/30 時点の WordPress バックアップ。サイトには使わない |
 
@@ -119,7 +119,7 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 ## 残っている課題
 
 - 料金はページごとに書いてある（日程と料金、こども教室ポリシー、よくある質問の回答、モクテル）。料金を変えるときは各ページを編集画面で直す
-- 編集画面で直せないもの：上の9ページ以外、見出し・紹介文・ボタン・緑の帯、ヘッダー・フッター。これらは依頼で直す
+- 編集画面で直せないもの：上の14ページ以外、見出し・紹介文・ボタンの文字・緑の帯、ヘッダー・フッターの文字。これらは依頼で直す
 
 - オーダーメイドパンのメニュー名の一部（チョコマーブル、クリームパン、コーンチーズパン）は写真からの推測。櫛間さんに確認
 - モクテルページのメイン画像・講師写真はトップ／講師ページの流用

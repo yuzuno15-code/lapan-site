@@ -12,25 +12,40 @@
   const REP_SEL = [
     'details.lp-faq', 'p.lp-menu-item', '.lp-cards > .wp-block-column:not(.lp-card-empty)',
     'tbody > tr', 'ul > li', 'ol > li', '.lp-step', '.lp-menu-card',
+    '.lp-slider__item:not([aria-hidden])',
   ].join(',');
   // 編集しない場所（note の記事が自動で入る場所・流れる写真の2周目）
   const SKIP_SEL = '#next-lesson-bread,#next-lesson-sweets,#note-news,script,style';
   // ページごとに直せる場所（この中だけ編集できる）
   const ZONES = {
+    '/': '.strip .lp-slider, #instagram .ig__item',
     '/schedule/': 'figure.lp-table',
-    '/1day-lesson/': '.lp-past .lp-cards',
-    '/1day-lesson-sweets/': '.lp-past .lp-cards',
-    '/order-lesson/': '.lp-menu-grid, p.lp-menu-foot',
-    '/order-lesson-sweets/': '.lp-menu-grid, p.lp-menu-foot',
+    '/1day-lesson/': '.lp-past .lp-cards, .lp-slider',
+    '/1day-lesson-sweets/': '.lp-past .lp-cards, .lp-slider',
+    '/order-lesson/': '.lp-menu-grid, p.lp-menu-foot, .lp-slider',
+    '/order-lesson-sweets/': '.lp-menu-grid, p.lp-menu-foot, .lp-slider',
+    '/kids-cooking/': '.lp-slider',
+    '/kids-sweets/': '.lp-slider',
+    '/voice/': '.lp-voices, figure.wp-block-embed-youtube',
+    '/mocktail/': 'figure.lp-table',
+    '/reservation/': '.lp-band .lp-scards',
     '/faq/': '.lp-faq-list',
     '/policy/': '.page-content',
     '/kids-policy/': '.page-content',
-    '/mocktail/': 'figure.lp-table',
   };
+  // 写真だけ差し替えられて、追加・削除はできない場所
+  const FIXED_COUNT_SEL = '#instagram';
+
   // 直せる場所の中でも直さないもの（見出し・ボタン・緑の帯）
-  const LOCK_SEL = 'h1,h2,h3,h4,h5,h6,.lp-line-txt,.wp-block-buttons,.lp-btns,.lp-panel,a.wp-block-button__link,a.btn-line,.lp-more-wrap';
+  const LOCK_SEL = 'h1,h2,h3,h4,h5,h6,.lp-line-txt,.wp-block-buttons,.lp-btns,.lp-panel,a.wp-block-button__link,a.btn-line,.lp-more-wrap,.lp-scard-num,.lp-band-label';
+  // 見出しでも直してよいもの（生徒様の声のタイトル、予約の手順のタイトル）
+  const UNLOCK_SEL = 'h3.lp-voice-ttl,h3.lp-scard-ttl';
+  // 追加・削除しない場所（中身の書き換えだけ）
+  const NO_REP_SEL = '.lp-voices,#instagram,.lp-scards';
   const MAX_W = 1200, QUALITY = 0.82;
 
+  // 編集する範囲：ふつうのページは .page-content、トップは <main>
+  const pageRoot = (doc) => doc.querySelector('.page-content') || doc.querySelector('main');
   const state = { path: '', sha: '', doc: null, dirty: false, uploads: new Map(), undo: [], pickImg: null };
 
   /* ---------- 通信 ---------- */
@@ -83,6 +98,7 @@
     const sel = $('#page-select');
     sel.innerHTML = '';
     for (const [p, title] of me.pages) sel.append(new Option(title, p));
+    state.linkLabels = me.links || [];
     const want = new URLSearchParams(location.search).get('page');
     if (want && me.pages.some(([p]) => p === want)) sel.value = want;
     load(sel.value);
@@ -101,6 +117,67 @@
   }));
 
   window.addEventListener('beforeunload', (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- サイト全体の設定（LINE・1dayの予約のリンク） ---------- */
+  const HINTS = {
+    line_adult: 'LINE公式アカウントの「友だち追加」のリンク（https://lin.ee/… ）',
+    line_kids: 'こども教室用の LINE公式アカウントのリンク',
+    reserve_1day: '1dayレッスンの予約ページのリンク（https://select-type.com/… など）',
+  };
+  $('#open-links').addEventListener('click', async () => {
+    if (state.dirty && !confirm('このページに保存していない変更があります。先に「保存して公開」をおすすめします。このまま開きますか？')) return;
+    $('#links-msg').textContent = '';
+    try {
+      const { links } = await api('/api/links');
+      const box = $('#links-fields');
+      box.innerHTML = '';
+      for (const [key, label] of state.linkLabels) {
+        const f = document.createElement('label');
+        f.className = 'modal__field';
+        f.innerHTML = `<span></span><input type="url" required pattern="https://.+"><small></small>`;
+        f.querySelector('span').textContent = label;
+        f.querySelector('input').name = key;
+        f.querySelector('input').value = links[key] || '';
+        f.querySelector('small').textContent = HINTS[key] || '';
+        box.append(f);
+      }
+      // 講師の写真（3ページ共通）
+      state.teacherPhoto = null;
+      const ph = document.createElement('div');
+      ph.className = 'modal__field modal__photo';
+      ph.innerHTML = '<span>講師の写真（トップ・講師について・モクテル講座で共通）</span><div class="modal__photo-row"><img alt=""><button type="button" class="btn">写真を選ぶ</button></div><small>縦長（4:5くらい）に切り抜かれます。お顔が上の方・真ん中にある写真がおすすめです。</small>';
+      ph.querySelector('img').src = links.teacher_photo || '';
+      ph.querySelector('button').addEventListener('click', () => $('#teacher-file').click());
+      box.append(ph);
+      $('#links').showModal();
+    } catch (e) { toast(e.message, true); }
+  });
+  $('#links-cancel').addEventListener('click', () => $('#links').close());
+  $('#teacher-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const { dataUrl, base64 } = await shrink(file);
+      state.teacherPhoto = base64;
+      $('#links-fields .modal__photo img').src = dataUrl;
+    } catch (err) { $('#links-msg').textContent = err.message; }
+  });
+  $('#links-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const links = {};
+    $('#links-fields').querySelectorAll('input[name]').forEach((i) => (links[i.name] = i.value.trim()));
+    const btn = $('#links-save');
+    btn.disabled = true; $('#links-msg').textContent = '保存しています…';
+    try {
+      const r = await api('/api/links', { body: { links, teacherPhoto: state.teacherPhoto } });
+      state.teacherPhoto = null;
+      $('#links').close();
+      toast(r.files ? `${r.files}ページを変えました。1〜2分でサイトに反映されます` : '変更はありませんでした');
+      if (r.files) load(state.path); // 開いているページも新しい内容で読み直す
+    } catch (err) { $('#links-msg').textContent = err.message; }
+    btn.disabled = false;
+  });
 
   /* ---------- ページの読み込み ---------- */
   async function load(path) {
@@ -127,7 +204,13 @@
       .lp-loader{display:none!important}
       .fx,.fx-up,.fx-img,.fx-title,.fx-line,.fx-ch,.ttl__ja{opacity:1!important;transform:none!important}
       .lp-past .lp-cards.lp-cards--more{display:flex!important}
-      .lp-slider__track{animation:none!important}
+      .lp-slider{overflow:visible!important;--w:clamp(150px,18vw,220px)!important}
+      .lp-slider__track{animation:none!important;transform:none!important;width:auto!important;flex-wrap:wrap;justify-content:center;padding:0 16px}
+      .lp-slider__item[aria-hidden="true"]{display:none!important}
+      .ed-video{position:relative}
+      .ed-video iframe{pointer-events:none}
+      .ed-video-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;font:600 14px/1 "Hiragino Sans",system-ui,sans-serif;background:#3a3630;color:#fff;border:0;border-radius:999px;padding:14px 22px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+      .ed-video-btn:hover{background:#7f9487}
       .lp-more-wrap{opacity:.35;pointer-events:none}
       .header{position:relative!important}
       header,footer,.cta,.page-head{opacity:.55;pointer-events:none}
@@ -151,7 +234,7 @@
   /* ---------- 編集できるようにする ---------- */
   function setup(doc) {
     state.doc = doc;
-    const root = doc.querySelector('.page-content');
+    const root = pageRoot(doc);
     if (!root) { toast('このページは編集できません（本文が見つかりません）', true); return; }
     root.querySelectorAll('details').forEach((d) => { if (d.open) d.dataset.edOpen = '1'; d.open = true; });
     bind(root);
@@ -188,7 +271,7 @@
     const hide = () => { hideTm = setTimeout(() => { tools.hidden = true; if (cur) cur.classList.remove('ed-rep-hover'); cur = null; }, 300); };
     root.addEventListener('mouseover', (e) => {
       const item = e.target.closest(REP_SEL);
-      if (item && root.contains(item) && item.closest('[data-ed-zone]') && !item.closest(LOCK_SEL) &&
+      if (item && root.contains(item) && item.closest('[data-ed-zone]') && !item.closest(LOCK_SEL) && !item.closest(NO_REP_SEL) &&
           !item.closest(SKIP_SEL) && !item.closest('[data-ed-skip]')) show(item); else hide();
     });
     root.addEventListener('mouseleave', hide);
@@ -220,7 +303,11 @@
       sm.append(w);
     });
     const zoneSel = ZONES[state.path] || '';
-    const inZone = (el) => !!zoneSel && !!el.closest(zoneSel) && root.contains(el.closest(zoneSel)) && !el.closest(LOCK_SEL);
+    const inZone = (el) => {
+      if (!zoneSel || !el.closest(zoneSel) || !root.contains(el.closest(zoneSel))) return false;
+      const lk = el.closest(LOCK_SEL);
+      return !lk || (lk.matches(UNLOCK_SEL) && lk === el.closest(UNLOCK_SEL));
+    };
     root.querySelectorAll('[data-ed-zone]').forEach((z) => delete z.dataset.edZone);
     if (zoneSel) root.querySelectorAll(zoneSel).forEach((z) => (z.dataset.edZone = '1'));
     if (zoneSel && root.matches(zoneSel)) root.dataset.edZone = '1';
@@ -242,6 +329,15 @@
       el.setAttribute('spellcheck', 'false');
       el.dataset.edText = '1';
     }
+    // YouTube の動画：ボタンでリンクを貼り替える
+    root.querySelectorAll('figure.wp-block-embed-youtube').forEach((fig) => {
+      if (!inZone(fig) || fig.querySelector('.ed-video-btn')) return;
+      fig.classList.add('ed-video');
+      const b = state.doc.createElement('button');
+      b.type = 'button'; b.className = 'ed-video-btn'; b.textContent = '動画を差し替える（YouTube のリンク）';
+      b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); changeVideo(fig); });
+      fig.querySelector('.wp-block-embed__wrapper, iframe').before(b);
+    });
     root.querySelectorAll('img').forEach((img) => {
       if (!inZone(img) || img.closest('[data-ed-skip]') || img.closest('[aria-hidden="true"]')) return;
       img.dataset.edImg = '1';
@@ -339,6 +435,7 @@
 
   /* ---------- 項目の複製・並べ替え・削除 ---------- */
   function repOp(item, op) {
+    if (item.matches('.lp-slider__item')) return sliderOp(item, op);
     const past = item.closest('.lp-past');
     if (past && item.matches('.lp-cards > .wp-block-column')) return pastOp(past, item, op);
     const sibs = [...item.parentElement.children].filter((c) => c.matches(REP_SEL));
@@ -387,6 +484,46 @@
     if (more) more.hidden = cards.length <= 8; // 8枚以下なら「もっと見る」は不要
   }
 
+  // スライダー：1周目の写真を並べ替え、2周目（aria-hidden）と枚数（--count）を作り直す
+  function sliderOp(item, op) {
+    const track = item.closest('.lp-slider__track');
+    const slider = item.closest('.lp-slider');
+    const all = [...track.children];
+    const first = all.filter((c) => !c.hasAttribute('aria-hidden'));
+    const i = first.indexOf(item);
+    if (op === 'dup') first.splice(i + 1, 0, cleanClone(item));
+    if (op === 'up' && i > 0) [first[i - 1], first[i]] = [first[i], first[i - 1]];
+    if (op === 'down' && i < first.length - 1) [first[i + 1], first[i]] = [first[i], first[i + 1]];
+    if (op === 'del') {
+      if (first.length <= 3) { toast('スライダーの写真は3枚より少なくできません', true); return false; }
+      first.splice(i, 1);
+    }
+    const twins = first.map((c) => {
+      const t = c.cloneNode(true);
+      t.setAttribute('aria-hidden', 'true');
+      const im = t.querySelector('img');
+      if (im) { im.setAttribute('alt', ''); im.removeAttribute('data-ed-img'); }
+      return t;
+    });
+    all.forEach((c) => c.remove());
+    track.append(...first, ...twins);
+    slider.style.setProperty('--count', String(first.length));
+  }
+
+  // YouTube のリンクから動画 ID を取り出して差し替える
+  function changeVideo(fig) {
+    const url = prompt('差し替える YouTube 動画のリンクを貼ってください\n（例：https://youtu.be/xxxxxxxxxxx）');
+    if (!url) return;
+    const m = url.trim().match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);
+    if (!m) { toast('YouTube の動画のリンクではないようです。共有ボタンからコピーしたリンクを貼ってください', true); return; }
+    const ifr = fig.querySelector('iframe');
+    if (!ifr) return;
+    snapshot();
+    ifr.setAttribute('src', `https://www.youtube.com/embed/${m[1]}?feature=oembed`);
+    setDirty(true);
+    toast('動画を差し替えました。「保存して公開」で反映されます');
+  }
+
   function cleanClone(el) {
     const c = el.cloneNode(true);
     c.classList.remove('ed-rep-hover');
@@ -395,7 +532,7 @@
 
   /* ---------- 元に戻す ---------- */
   function snapshot() {
-    const root = state.doc.querySelector('.page-content');
+    const root = pageRoot(state.doc);
     state.undo.push(root.innerHTML);
     if (state.undo.length > 30) state.undo.shift();
     $('#undo').disabled = false;
@@ -403,7 +540,7 @@
   $('#undo').addEventListener('click', () => {
     const html = state.undo.pop();
     if (html == null) return;
-    const root = state.doc.querySelector('.page-content');
+    const root = pageRoot(state.doc);
     root.innerHTML = html;
     root.querySelectorAll('.ed-rep-hover').forEach((e) => e.classList.remove('ed-rep-hover'));
     bind(root); setDirty(true);
@@ -412,12 +549,14 @@
 
   /* ---------- 保存 ---------- */
   function serialize() {
-    const root = state.doc.querySelector('.page-content').cloneNode(true);
+    const root = pageRoot(state.doc).cloneNode(true);
     root.querySelectorAll('details').forEach((d) => { if (!d.dataset.edOpen) d.removeAttribute('open'); });
     root.querySelectorAll('img[data-ed-new]').forEach((img) => img.setAttribute('src', img.dataset.edNew));
     root.querySelectorAll('.ed-rep-hover').forEach((e) => e.classList.remove('ed-rep-hover'));
     root.querySelectorAll('.ed-locked').forEach((e) => e.classList.remove('ed-locked'));
     root.querySelectorAll('.ed-sum').forEach((w) => w.replaceWith(...w.childNodes));
+    root.querySelectorAll('.ed-video-btn').forEach((b) => b.remove());
+    root.querySelectorAll('.ed-video').forEach((f) => f.classList.remove('ed-video'));
     root.querySelectorAll('[class=""]').forEach((e) => e.removeAttribute('class'));
     root.querySelectorAll('*').forEach((el) => {
       for (const a of [...el.attributes]) {
@@ -426,7 +565,7 @@
     });
     return root.innerHTML
       .replace(/<script type="text\/plain" data-lp-off="">/g, '<script>')
-      .replace(/\s(open|allowfullscreen|hidden|disabled|checked|async|defer)=""/g, ' $1')
+      .replace(/\s(open|allowfullscreen|hidden|disabled|checked|async|defer|autoplay|muted|loop|playsinline|controls)=""/g, ' $1')
       .replace(/ style=""/g, ''); // 空の style（ブラウザや確認ツールが付けることがある）は書き出さない
   }
 
