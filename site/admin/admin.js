@@ -40,6 +40,8 @@
   const LOCK_SEL = 'h1,h2,h3,h4,h5,h6,.lp-line-txt,.wp-block-buttons,.lp-btns,.lp-panel,a.wp-block-button__link,a.btn-line,.lp-more-wrap,.lp-scard-num,.lp-band-label,.lp-voice-no';
   // 見出しでも直してよいもの（生徒さまの声のタイトル、予約の手順のタイトル）
   const UNLOCK_SEL = 'h3.lp-voice-ttl,h3.lp-scard-ttl';
+  // 太字だけの段落を小見出しとして扱い、直せないようにするページ
+  const BOLD_HEAD_PAGES = ['/policy/', '/kids-policy/'];
   // 追加・削除しない場所（中身の書き換えだけ）
   const NO_REP_SEL = '.lp-voices,#instagram,.lp-scards';
   const MAX_W = 1200, QUALITY = 0.82;
@@ -325,7 +327,22 @@
       };
       mark(root);
     }
+    // 直せる場所の中にある見出し・ボタンなども薄く表示して、直せないことが分かるようにする
+    if (zoneSel) {
+      root.querySelectorAll(LOCK_SEL).forEach((el) => {
+        if (el.closest('[data-ed-zone]') && !el.matches(UNLOCK_SEL) && !el.parentElement.closest(LOCK_SEL)) el.classList.add('ed-locked');
+      });
+    }
+    // 太字だけの段落（例：「レッスンの前日」「振替」）は小見出しなので直せないように
+    if (BOLD_HEAD_PAGES.includes(state.path)) {
+      root.querySelectorAll('p').forEach((p) => {
+        const kids = [...p.childNodes].filter((n) => !(n.nodeType === 3 && !n.textContent.trim()));
+        // 対象年齢（〜歳）が書いてある太字の段落（「2. 対象」の①②）は、年齢や時間が変わることがあるので直せるままにする
+        if (kids.length === 1 && kids[0].nodeType === 1 && /^(STRONG|B)$/.test(kids[0].tagName) && !/歳/.test(p.textContent)) p.classList.add('ed-locked');
+      });
+    }
     const cands = [...root.querySelectorAll(TEXT_SEL)].filter((el) =>
+      !el.closest('.ed-locked') &&
       inZone(el) && !el.closest(SKIP_SEL + ',[data-ed-skip],.lp-slider') && !el.querySelector(TEXT_SEL));
     for (const el of cands) {
       el.setAttribute('contenteditable', 'true');
