@@ -59,3 +59,5 @@ html,body{margin:0;height:100%;font-family:"Hiragino Sans","Noto Sans JP",system
 .modal__btns{display:flex;justify-content:flex-end;gap:10px}
 .modal__photo-row{display:flex;align-items:center;gap:14px}
 .modal__photo-row img{width:88px;aspect-ratio:4/5;object-fit:cover;border-radius:10px;background:#eee}
+.bar__toggle{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer}
+.bar__toggle input{width:16px;height:16px;accent-color:var(--green)}
