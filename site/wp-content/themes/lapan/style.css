@@ -1174,3 +1174,9 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
 .lp-ext{display:inline-block;flex:none;width:.8em;height:.8em;margin-left:.35em;vertical-align:-.04em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") no-repeat center/contain;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") no-repeat center/contain}
 /* PCメニュー：1081〜1279pxで項目が2行に折れないように間隔を詰める */
 @media (min-width:1140px) and (max-width:1279px){.nav .menu{gap:clamp(12px,1.4vw,18px)}.nav a{letter-spacing:.06em;white-space:nowrap}}
+/* 支払い方法の表（ポリシー・ご予約の流れ・よくあるご質問で共通） */
+.wp-block-table.lp-pay-table table{table-layout:fixed}
+.wp-block-table.lp-pay-table thead th:first-child,.wp-block-table.lp-table.lp-pay-table tbody th{width:30%!important}
+.lp-faq > .lp-pay-wrap{padding:0 8px 24px 2.2em;font-size:14.5px}
+.lp-faq > .lp-pay-wrap .lp-pay-table{margin:4px 0 12px}
+@media (max-width:781px){.wp-block-table.lp-pay-table :is(th,td){padding:12px 8px!important;font-size:13px!important;line-height:1.7;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important}.lp-faq > .lp-pay-wrap{padding-left:0;padding-right:0}}
