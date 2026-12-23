@@ -1130,11 +1130,10 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
 @media (min-width:720px){
   .footer__nav{display:grid!important;grid-template-columns:auto auto auto;grid-template-rows:auto auto auto auto 1fr;column-gap:clamp(40px,6vw,88px);row-gap:6px;justify-content:center;align-content:start;align-items:start;width:fit-content;max-width:100%;margin-inline:auto!important}
   .footer__nav > li:nth-child(1){grid-area:1/1}
-  .footer__nav > li:nth-child(2){grid-area:2/1}
+  .footer__nav > li:nth-child(3){grid-area:2/1}
   .footer__nav > li:nth-child(5){grid-area:3/1}
   .footer__nav > li:nth-child(6){grid-area:4/1}
-  .footer__nav > li:nth-child(7){grid-area:5/1}
-  .footer__nav > li:nth-child(3){grid-area:1/2/6/3}
+  .footer__nav > li:nth-child(2){grid-area:1/2/6/3}
   .footer__nav > li:nth-child(4){grid-area:1/3/6/4}
   .footer__nav .sub-menu{margin:6px 0 0!important}
 }
@@ -1180,3 +1179,9 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
 .lp-faq > .lp-pay-wrap{padding:0 8px 24px 2.2em;font-size:14.5px}
 .lp-faq > .lp-pay-wrap .lp-pay-table{margin:4px 0 12px}
 @media (max-width:781px){.wp-block-table.lp-pay-table :is(th,td){padding:12px 8px!important;font-size:13px!important;line-height:1.7;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important}.lp-faq > .lp-pay-wrap{padding-left:0;padding-right:0}}
+/* 開閉メニュー（スマホ・タブレット）の一番下のSNSリンク。PCのヘッダーには出さない */
+.nav .nav__sns{display:none}
+@media (max-width:1139px){
+  .nav .nav__sns{display:flex;gap:20px;margin-top:24px}
+  .nav .nav__sns a{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0}
+}
