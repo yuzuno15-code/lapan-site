@@ -985,6 +985,12 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
  .nav .sub-menu > .lp-nav-group > a{border-bottom:0;padding-bottom:4px;font-size:12px;letter-spacing:.2em;color:var(--green);padding-left:16px}
  .nav .sub-menu .sub-menu a{padding-left:32px;font-size:14px}
 }
+/* 最後のグループの下には区切り線を付けない */
+.nav .sub-menu > .lp-nav-group:last-child{border-bottom:0;margin-bottom:0;padding-bottom:8px}
+@media (max-width:1139px){.nav .sub-menu > .lp-nav-group:last-child{padding-bottom:0}.nav .sub-menu > .lp-nav-group:last-child > .sub-menu{border-bottom:0;padding-bottom:0}}
+/* 単独リンク（ご予約の流れ）の下にグループが続くときの区切り */
+.nav .sub-menu > li:not(.lp-nav-group) + .lp-nav-group{border-top:1px solid rgba(58,54,48,.12);margin-top:6px;padding-top:6px}
+.footer__nav .sub-menu > li:not(.lp-nav-group) + .lp-nav-group{margin-top:10px}
 .footer__nav .sub-menu .sub-menu{margin:0 0 4px;padding-left:1em}
 .footer__nav .lp-nav-group > a{opacity:.7}
 
@@ -1182,6 +1188,7 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
 /* 開閉メニュー（スマホ・タブレット）の一番下のSNSリンク。PCのヘッダーには出さない */
 .nav .nav__sns{display:none}
 @media (max-width:1139px){
-  .nav .nav__sns{display:flex;gap:20px;margin-top:24px}
+  .nav{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+  .nav .nav__sns{display:flex;gap:16px;margin-top:36px}
   .nav .nav__sns a{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0}
 }
