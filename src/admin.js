@@ -22,7 +22,7 @@ const COOKIE = 'lp_admin';
 /** 編集できるページ（/admin/ の一覧にも使う） */
 export const EDIT_PAGES = [
   ['/', 'トップページ（スライダー・Instagram）'],
-  ['/schedule/', 'レッスン日程と料金'],
+  ['/schedule/', '日程と料金'],
   ['/1day-lesson/', '1dayレッスン｜パン（過去のレッスン・スライダー）'],
   ['/1day-lesson-sweets/', '1dayレッスン｜お菓子（過去のレッスン・スライダー）'],
   ['/order-lesson/', 'オーダーメイドレッスン｜パン（メニュー・スライダー）'],
