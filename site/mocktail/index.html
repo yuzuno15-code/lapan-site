@@ -113,6 +113,8 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 
 <style id="lp-mocktail-css">.lp-prof .lp-gap{margin-top:3em}
 /* モクテルページ専用：テーマにない部品（リスト・注記）だけを定義。文字サイズ・余白はテーマに合わせる */
+/* 冒頭の文章：タブレット・PCだけ中央寄せ（スマホは左寄せ） */
+@media(min-width:600px){.lp-prose.lp-mk-intro p{text-align:center}}
 .lp-mk-note{display:block;font-size:13px;color:var(--brown);margin-top:4px}
 .lp-prose .lp-mk-ticks{list-style:none;padding:0;margin:1.6em 0 0}
 .lp-prose .lp-mk-ticks + p{margin-top:1.6em}
@@ -192,7 +194,7 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 
 <h2 class="wp-block-heading lp-line"><span class="lp-line-txt">グラスひとつで、食卓は華やぐ。</span></h2>
 
-<div class="wp-block-group lp-prose"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
+<div class="wp-block-group lp-prose lp-mk-intro"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
 <p class="wp-block-paragraph">お酒を使わないカクテル、モクテル。<br>果実やハーブを重ねて、色と香りを整えていくと、<br>いつもの食卓が、少しだけ特別な場所になります。</p>
 <p class="wp-block-paragraph">La・Panはモクテルマイスター協会の認定校として、<br>この講座を<strong>対面</strong>でお伝えしています。</p>
 </div></div>
@@ -249,10 +251,11 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 <h2 class="wp-block-heading lp-line"><span class="lp-line-txt">La・Panは、対面でお伝えしています</span></h2>
 
 <div class="wp-block-group lp-prose"><div class="wp-block-group__inner-container is-layout-flow wp-block-group-is-layout-flow">
-<p class="wp-block-paragraph">モクテルマイスター<sup>®</sup>講座は、オンラインでも対面でも学べる講座です。全国どこからでも受けられるオンラインは、とても心強い選択肢だと思います。</p>
+<p class="wp-block-paragraph">モクテルマイスター<sup>®</sup>講座は、オンラインでも対面でも学べる講座です。<br>全国どこからでも受けられるオンラインは、とても心強い選択肢だと思います。</p>
 <p class="wp-block-paragraph">そのうえでLa・Panは、対面でお伝えすることを選びました。</p>
-<p class="wp-block-paragraph">氷の音、グラスの重さ、注ぐ速さ、香りの立ち方。隣で一緒に手を動かすと、お伝えできることが少しだけ増えるからです。同じレシピでも、注ぎ方ひとつで色の層は変わります。その場で味をみて、「もう少しゆっくり」とお話しできる時間を大切にしています。</p>
-<p class="wp-block-paragraph">鹿児島県内で対面の講座をひらいているのは、現在La・Panだけです。1日で完結しますので、遠方の方もご予定を合わせてお越しいただけます。</p>
+<p class="wp-block-paragraph">当日は、材料も道具もグラスも、実際に手に取りながら進めていきます。<br>材料のはかり方や混ぜ加減は、手元を見ながらその場でお伝えします。<br>できあがった一杯は、できたてのうちに味わっていただけます。</p>
+<p class="wp-block-paragraph">「この材料は何で代用できますか」「家にあるグラスでも大丈夫ですか」。<br>そんな小さな疑問も、その場で解決できます。<br>その日の感覚のまま、ご自宅でも迷わずつくれます。</p>
+<p class="wp-block-paragraph">鹿児島県内で対面の講座をひらいているのは、現在La・Panだけです。<br>1日で完結しますので、遠方の方もご予定を合わせてお越しいただけます。</p>
 <p class="lp-menu-foot wp-block-paragraph">※2026年12月時点・モクテルマイスター協会 認定校一覧より</p>
 </div></div>
 
@@ -268,7 +271,7 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 
 <h2 class="wp-block-heading lp-line"><span class="lp-line-txt">受講要項</span></h2>
 
-<figure class="wp-block-table lp-table" data-sheet="モクテル講座｜受講要項" data-sheet-head="0" data-sheet-cols="2" data-sheet-table-class="has-fixed-layout" data-sheet-note="lp-mk-note"><table class="has-fixed-layout"><tbody><tr><th>受講料</th><td>66,000円（税込）<br><span class="lp-mk-note">テキスト代・ディプロマ代を含みます</span></td></tr><tr><th>受講期間</th><td>1日で完結（所要時間 約2時間）</td></tr><tr><th>受講方法</th><td>対面<br><span class="lp-mk-note">オンラインでの受講をご希望の方は、モクテルマイスター協会公式サイトの認定校一覧をご覧ください</span></td></tr><tr><th>場所</th><td>鹿屋市のレッスン室<br><span class="lp-mk-note">詳しい住所はお申し込み後にご案内します</span></td></tr><tr><th>日程</th><td>お申し込み時にご希望をお伝えください</td></tr><tr><th>お支払い</th><td>銀行振込（事前のお振込み）<br><span class="lp-mk-note">お振込み先は日程確定後にご案内します</span></td></tr><tr><th>日程の変更</th><td>やむを得ない事情で都合がつかなくなった場合は、別日への振替をご相談ください。<br><span class="lp-mk-note">La・Panでは、レッスン当日を気持ちよく迎えていただけるよう、お一人おひとりに合わせた材料や道具の準備、レッスン内容の確認など、事前の準備を大切にしています。<br>また、その日、その時間は、ご予約いただいた方のために大切にお取りしている時間でもあります。<br>こうした理由から、キャンセル及び日程変更につきましては、開催3日前よりキャンセル料（2,000円）を頂戴しております。何卒ご理解いただけますと幸いです。</span></td></tr><tr><th>ディプロマ</th><td>レポート提出後の発行となります</td></tr></tbody></table></figure>
+<figure class="wp-block-table lp-table" data-sheet="モクテル講座｜受講要項" data-sheet-head="0" data-sheet-cols="2" data-sheet-table-class="has-fixed-layout" data-sheet-note="lp-mk-note"><table class="has-fixed-layout"><tbody><tr><th>受講料</th><td>66,000円（税込）<br><span class="lp-mk-note">テキスト代・ディプロマ代を含みます</span></td></tr><tr><th>受講期間</th><td>1日で完結（所要時間 約2時間）</td></tr><tr><th>受講方法</th><td>対面<br><span class="lp-mk-note">オンラインでの受講をご希望の方は、モクテルマイスター協会公式サイトの認定校一覧をご覧ください</span></td></tr><tr><th>場所</th><td>鹿屋市のレッスン室<br><span class="lp-mk-note">詳しい住所はお申し込み後にご案内します</span></td></tr><tr><th>日程</th><td>お申し込み時にご希望をお伝えください</td></tr><tr><th>お支払い</th><td>銀行振込（事前のお振込み）<br><span class="lp-mk-note">お振込み先は日程確定後にご案内します</span></td></tr><tr><th>日程の変更</th><td>やむを得ないご事情で都合がつかなくなった場合は、別日への振替をご相談ください<br><span class="lp-mk-note">キャンセル・日程変更ともに、開催3日前よりキャンセル料（2,000円）を頂戴しております。理由はページ下記のよくあるご質問をご覧ください</span></td></tr><tr><th>ディプロマ</th><td>レポート提出後の発行となります</td></tr></tbody></table></figure>
 
 <h2 class="wp-block-heading lp-line"><span class="lp-line-txt">お申し込みから当日までの流れ</span></h2>
 
