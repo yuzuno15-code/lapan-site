@@ -109,10 +109,10 @@
   setTimeout(start,0); // ローディングの有無に関係なくすぐ開始（ローディング画面は上に重なるだけ）
 })();
 
-// v2.8.0 よくあるご質問：なめらかに開閉
+// v2.8.0 よくあるご質問・ポリシーのアコーディオン：なめらかに開閉
 (function(){
   var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('details.lp-faq').forEach(function(d){
+  document.querySelectorAll('details.lp-faq,details.lp-acc').forEach(function(d){
     var s=d.querySelector(':scope > summary');
     if(!s||!d.animate||calm){return;}
     s.addEventListener('click',function(e){
@@ -153,4 +153,23 @@
 // 見出しだけのメニュー項目（href なし）も Tab キーで選べるように（フォーカスでサブメニューが開く）
 (function(){
   document.querySelectorAll('.nav .menu > .menu-item-has-children > a:not([href])').forEach(function(a){ a.tabIndex = 0; });
+})();
+
+// v2.9.52 ポリシーのアコーディオン：「すべて開く／すべて閉じる」ボタン（JSで作るので編集画面には出ない）
+(function(){
+  var items=Array.prototype.slice.call(document.querySelectorAll('details.lp-acc'));
+  if(!items.length){return;}
+  var first=items[0].closest('.lp-acc-list'),head=first.previousElementSibling;
+  var box=document.createElement('div'),b=document.createElement('button');
+  box.className='lp-acc-tools';b.type='button';box.appendChild(b);
+  (head&&head.matches('.lp-line')?head:first).before(box);
+  function allOpen(){return items.every(function(d){return d.open;});}
+  function label(){var o=allOpen();b.textContent=o?'すべて閉じる':'すべて開く';b.classList.toggle('is-open',o);b.setAttribute('aria-expanded',o?'true':'false');}
+  b.addEventListener('click',function(){
+    var o=!allOpen();
+    items.forEach(function(d){if(d._anim){d._anim.cancel();d._anim=null;}d.open=o;});
+    label();
+  });
+  items.forEach(function(d){d.addEventListener('toggle',label);});
+  label();
 })();

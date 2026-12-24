@@ -34,7 +34,7 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 - **櫛間さんが編集画面から main に直接保存する**。作業前は必ず最新の main を取得してからブランチを切る（古い main から作ると、櫛間さんの変更を上書きする）。本文の構造（クラス名・`lp-cards` の行・`lp-more-wrap`）を変えるときは `site/admin/admin.js` の対象（`TEXT_SEL`・`REP_SEL`・過去のレッスンの並べ直し）も合わせる。
 
 - **ヘッダー・フッター・スマホメニューは全ページに同じ HTML が入っている**（共通部品ではない）。メニューを変えるときは `site/**/*.html` 全部を一括置換する（各ページ2か所：ヘッダーとフッター）。
-- CSS や JS を変えたら、全ページの `style.css?ver=` / `main.js?ver=` の番号を上げる（キャッシュ対策）。今は `2.9.51`。
+- CSS や JS を変えたら、全ページの `style.css?ver=` / `main.js?ver=` の番号を上げる（キャッシュ対策）。今は `2.9.52`。
 - ページ固有の CSS はそのページの `<head>` 内 `<style>` に書く（例：`mocktail` の `#lp-mocktail-css`）。
 - 新しいページは既存ページを複製して `page-content` の中身だけ差し替える。複製元の URL 置換でメニューのリンクまで変えないこと（過去に事故あり）。
 - 文章は原稿どおり。改行位置も勝手に変えない（変えるなら事前に確認）。
@@ -49,6 +49,7 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 - 写真＋文章の2列：`wp-block-columns lp-prof`（講師ページと同じ）
 - 表：`figure.wp-block-table.lp-table`
 - FAQ：`lp-faq-list` > `details.wp-block-details.lp-faq`
+- アコーディオン（ポリシー2ページ）：`lp-acc-list` > `details.lp-acc` > `summary` > `h2/h3.lp-acc-ttl`（番号は `span.lp-acc-num`）＋ `div.lp-acc-body`。中の小見出しは `p.lp-acc-sub`（番号「1-1」は `data-num`）。2ページとも同じ形にそろえる。最初から開く項目は `open` を付ける（大人：7／こども：8・12）。「すべて開く」ボタンは main.js が作る
 - ボタン：`wp-block-buttons lp-btns`（LINE は `lp-btns-line`）
 - メニューのカード：`lp-menu-grid` > `lp-menu-card`（`lp-menu-img` / `h4.lp-menu-cat` / `p.lp-menu-item`）
 - 注記：`p.lp-menu-foot`（13px・茶色）
