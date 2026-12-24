@@ -1192,3 +1192,37 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
   .nav .nav__sns{display:flex;gap:16px;margin-top:36px}
   .nav .nav__sns a{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0}
 }
+
+/* ---------- アコーディオン（レッスンポリシー・こども教室ポリシー） ---------- */
+.page-content > .lp-acc-list,.page-content > .lp-acc-tools{max-width:calc(800px + var(--gutter) * 2)}
+.page-content > .lp-acc-tools{display:flex;justify-content:flex-end;margin-top:32px}
+.page-content > .lp-acc-tools + .lp-acc-list{margin-top:16px}
+.page-content > .lp-acc-list + *{margin-top:32px}
+.lp-acc-tools button{display:inline-flex;align-items:center;gap:12px;font:inherit;font-size:13px;letter-spacing:.08em;line-height:1.4;min-height:44px;padding:8px 20px;color:var(--brown);background:none;border:1px solid currentColor;border-radius:999px;cursor:pointer}
+.lp-acc{border-bottom:1px solid rgba(58,54,48,.2)}
+.lp-acc:first-child{border-top:1px solid rgba(58,54,48,.2)}
+.lp-acc summary{position:relative;list-style:none;cursor:pointer;padding:20px 44px 20px 4px}
+.lp-acc summary::-webkit-details-marker{display:none}
+.lp-acc summary::after{content:"";position:absolute;right:12px;top:50%;width:12px;height:12px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:translateY(-70%) rotate(45deg);transition:transform .3s}
+.lp-acc[open] summary::after{transform:translateY(-20%) rotate(-135deg)}
+.lp-acc.is-closing summary::after{transform:translateY(-70%) rotate(45deg)}
+.lp-acc .lp-acc-ttl{display:flex;gap:.8em;margin:0;font-weight:500;font-size:clamp(15px,1.6vw,17px);letter-spacing:.08em;line-height:1.7}
+.lp-acc-num{flex:none;min-width:1.5em;font-family:var(--en);font-weight:300;font-size:1.15em;line-height:1.48;color:var(--green)}
+.lp-acc-body{padding:4px 4px 32px;font-size:14.5px;line-height:2}
+.lp-acc-body > *{margin:0}
+.lp-acc-body > * + *{margin-top:1.1em}
+.lp-acc-body > :is(ul,ol) li + li{margin-top:.4em}
+.lp-acc-body > p:empty{display:none}
+.lp-acc-body > ul + ul{margin-top:.4em}
+.lp-acc-body > .lp-btns.lp-btns{justify-content:flex-start;gap:12px;margin:12px 0 0}
+.lp-acc-body > .lp-btns + *{margin-top:28px}
+/* 小見出し（1-1 など）。番号は data-num から出す */
+.lp-acc-body > .lp-acc-sub{display:flex;gap:.9em;font-size:15px;font-weight:600;line-height:1.8;letter-spacing:.06em}
+.lp-acc-body > .lp-acc-sub::before{content:attr(data-num);flex:none;min-width:2.2em;font-family:var(--en);font-weight:400;font-size:1.05em;line-height:1.72;color:var(--green)}
+.lp-acc-body > * + .lp-acc-sub{margin-top:36px}
+.lp-acc-body > .lp-acc-sub + *{margin-top:8px}
+.lp-acc-body > .wp-block-table.lp-table{margin:16px 0 0}
+.lp-acc-body > .wp-block-table + :not(.lp-acc-sub){margin-top:20px}
+/* 「すべて開く／すべて閉じる」の矢印：閉じているときは下向き、すべて開くと上向き */
+.lp-acc-tools button::after{content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .3s}
+.lp-acc-tools button.is-open::after{transform:translateY(2px) rotate(-135deg)}
