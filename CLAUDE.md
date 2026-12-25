@@ -34,7 +34,7 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 - **櫛間さんが編集画面から main に直接保存する**。作業前は必ず最新の main を取得してからブランチを切る（古い main から作ると、櫛間さんの変更を上書きする）。本文の構造（クラス名・`lp-cards` の行・`lp-more-wrap`）を変えるときは `site/admin/admin.js` の対象（`TEXT_SEL`・`REP_SEL`・過去のレッスンの並べ直し）も合わせる。
 
 - **ヘッダー・フッター・スマホメニューは全ページに同じ HTML が入っている**（共通部品ではない）。メニューを変えるときは `site/**/*.html` 全部を一括置換する（各ページ2か所：ヘッダーとフッター）。
-- CSS や JS を変えたら、全ページの `style.css?ver=` / `main.js?ver=` の番号を上げる（キャッシュ対策）。今は `2.9.55`。
+- CSS や JS を変えたら、全ページの `style.css?ver=` / `main.js?ver=` の番号を上げる（キャッシュ対策）。今は `2.9.56`。
 - ページ固有の CSS はそのページの `<head>` 内 `<style>` に書く（例：`mocktail` の `#lp-mocktail-css`）。
 - 新しいページは既存ページを複製して `page-content` の中身だけ差し替える。複製元の URL 置換でメニューのリンクまで変えないこと（過去に事故あり）。
 - 文章は原稿どおり。改行位置も勝手に変えない（変えるなら事前に確認）。
@@ -47,7 +47,7 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 - 白いカード（番号付き）：`lp-steps` > `lp-step`（`p.lp-step-num` / `h3.lp-step-ttl` / `p`）
 - 緑の帯：`wp-block-group alignfull lp-panel`
 - 写真＋文章の2列：`wp-block-columns lp-prof`（講師ページと同じ）
-- 表：`figure.wp-block-table.lp-table`
+- 表：`figure.wp-block-table.lp-table`（3列で窮屈な表は `lp-table-stack` を足し、td に `data-label` を付けるとスマホで縦並びになる）
 - FAQ：`lp-faq-list` > `details.wp-block-details.lp-faq`
 - アコーディオン（ポリシー2ページ）：`lp-acc-list` > `details.lp-acc` > `summary` > `h2/h3.lp-acc-ttl`（番号は `span.lp-acc-num`）＋ `div.lp-acc-body`。中の小見出しは `p.lp-acc-sub`（番号「1-1」は `data-num`）。2ページとも同じ形にそろえる。最初から開く項目は `open` を付ける（大人：7／こども：3・8・12）。「すべて開く」ボタンは main.js が作る
 - ボタン：`wp-block-buttons lp-btns`（LINE は `lp-btns-line`）
@@ -95,6 +95,7 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 ### 確認のしかた
 - 画面幅：スマホ 320/360/375/390/393/412/430/440、タブレット縦 744/768/800/820/834、タブレット横 1024/1032/1133/1180、PC 1280/1366/1440/1920/2560。作業単位ごとに代表幅（390・768・820・1024・1180・1440）を等倍で目視し、残りの幅は自動チェック＋要所の目視
 - 目視は等倍（または2倍）の拡大画像で行う。縮小一覧は全体の把握だけに使う
+- **本番と同じフォントで確認する**。作業環境では Google Fonts が読み込めず、代わりのフォントで表示される（数字の高さ・改行・太さが本番と変わる）。npm の `@fontsource/josefin-sans`（300）と `@fontsource/shippori-mincho`（400/500/600）を入れ、Playwright の `route` で fonts.googleapis.com / fonts.gstatic.com の応答を差し替えてから撮る。`document.fonts` で読み込みを確かめる（2026/12/25 追記）
 - スクリーンショットは画像の遅延読み込みを待ってから撮る。読み込めていない画像を「問題なし」と判断しない
 - 「構わない」「その方法でもよい」は選択肢の許容であって最終承認ではない。表示を見て、よりよい案があれば比較して提案する
 - 技術的にできることと、デザインとして適切なことを区別する

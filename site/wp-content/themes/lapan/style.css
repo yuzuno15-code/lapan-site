@@ -1209,8 +1209,8 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
 .lp-acc[open]:not(.is-closing) summary::before{background:transparent}
 .lp-acc[open]:not(.is-closing) summary::after{margin-top:-2.5px;border-color:var(--green);transform:rotate(-135deg)}
 @media (hover:hover){.lp-acc summary:hover::before{box-shadow:0 0 0 4px rgba(126,146,132,.22)}}
-.lp-acc .lp-acc-ttl{display:flex;gap:.5em;margin:0;font-weight:600;font-size:clamp(16px,1.5vw,17px);letter-spacing:.04em;line-height:1.7}
-.lp-acc-num{flex:none;min-width:1.25em;font-family:var(--en);font-weight:300;font-size:1.12em;line-height:1.52;color:var(--green)}
+.lp-acc .lp-acc-ttl{display:flex;align-items:baseline;gap:.5em;margin:0;font-weight:600;font-size:clamp(16px,1.5vw,17px);letter-spacing:.04em;line-height:1.7}
+.lp-acc-num{flex:none;min-width:1.25em;font-family:var(--en);font-weight:300;font-size:1.12em;line-height:1;color:var(--green)}
 .lp-acc-body{--ind:32px;padding:4px 4px 36px;font-size:14.5px;line-height:2}
 @media (max-width:599px){.lp-acc-body{--ind:16px;font-size:14px}}
 .lp-acc-body > *{margin:0}
@@ -1222,7 +1222,7 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
 .lp-acc-body > .lp-btns + *{margin-top:28px}
 /* 小見出し（1-1 など）。番号は data-num から出す */
 .lp-acc-body > .lp-acc-sub{display:flex;align-items:baseline;gap:.5em;padding-bottom:6px;border-bottom:1px solid var(--green);font-size:15px;font-weight:600;line-height:1.8;letter-spacing:.04em;word-break:auto-phrase}
-.lp-acc-body > .lp-acc-sub::before{content:attr(data-num);flex:none;font-family:var(--en);font-weight:400;font-size:16.5px;line-height:1.4;letter-spacing:.02em;color:var(--green)}
+.lp-acc-body > .lp-acc-sub::before{content:attr(data-num);flex:none;min-width:1.45em;font-family:var(--en);font-weight:400;font-size:16.5px;line-height:1.4;letter-spacing:.02em;color:var(--green)}
 .lp-acc-body > * + .lp-acc-sub{margin-top:34px}
 .lp-acc-body > .lp-acc-sub + *{margin-top:10px}
 .lp-acc-body > .lp-acc-sub > strong{min-width:0;overflow-wrap:anywhere}
@@ -1246,3 +1246,12 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
 /* 本文は小見出しより字下げする（スマホの表は幅を確保するため字下げしない） */
 .lp-acc-body > :not(.lp-acc-sub):not(.lp-table){margin-left:var(--ind)!important}
 @media (min-width:600px){.lp-acc-body > .wp-block-table.lp-table{margin-left:var(--ind);width:auto}}
+/* 3列で窮屈な表（兼用コース）：スマホだけ1行ずつ縦に並べる。項目名は td の data-label から出す */
+@media (max-width:599px){
+  .wp-block-table.lp-table.lp-table-stack :is(table,tbody,tr){display:block}
+  .wp-block-table.lp-table.lp-table-stack thead{display:none}
+  .wp-block-table.lp-table.lp-table-stack tbody tr > td:first-child{display:block;padding:10px 16px;background:var(--green);color:#fff;font-weight:500;letter-spacing:.08em;text-align:center}
+  .wp-block-table.lp-table.lp-table-stack td[data-label]{display:grid;grid-template-columns:5.6em 1fr;padding:14px 16px;border-left:0;font-size:13.5px;line-height:1.8;letter-spacing:.01em;word-break:normal!important;overflow-wrap:break-word!important;line-break:strict}
+  .wp-block-table.lp-table.lp-table-stack tbody tr:last-child > td:not(:last-child){border-bottom:1px solid rgba(58,54,48,.12)}
+  .wp-block-table.lp-table.lp-table-stack td[data-label]::before{content:attr(data-label);grid-row:1/99;color:var(--brown);font-size:12.5px;line-height:1.95}
+}
