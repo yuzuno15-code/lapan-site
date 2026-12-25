@@ -173,3 +173,24 @@
   items.forEach(function(d){d.addEventListener('toggle',label);});
   label();
 })();
+
+// v2.9.57 横スクロールする表：案内の文字・右端の影・矢印ボタンを付ける（JSで作るので編集画面には出ない）
+(function(){
+  function svg(d,v){return '<svg viewBox="'+v+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';}
+  document.querySelectorAll('figure.lp-table-plans3').forEach(function(t){
+    var w=document.createElement('div'),v=document.createElement('div'),h=document.createElement('p');
+    w.className='lp-table lp-scroll is-start';v.className='lp-scroll-view';h.className='lp-scroll-hint';
+    h.innerHTML=svg('M8 3 2 9l6 6M2 9h30M26 3l6 6-6 6','0 0 34 18')+'<span>表は横にスクロールできます</span>';
+    t.before(w);w.appendChild(h);w.appendChild(v);v.appendChild(t);
+    function btn(k,label,d,dir){
+      var b=document.createElement('button');b.type='button';b.className='lp-scroll-btn lp-scroll-btn--'+k;b.setAttribute('aria-label',label);
+      b.innerHTML=svg(d,'0 0 18 18');b.addEventListener('click',function(){t.scrollBy({left:dir*186,behavior:'smooth'});});v.appendChild(b);
+    }
+    btn('prev','表を左へ動かす','M11 3 5 9l6 6',-1);btn('next','表を右へ動かす','M7 3l6 6-6 6',1);
+    function upd(){
+      var max=t.scrollWidth-t.clientWidth;
+      w.classList.toggle('is-scroll',max>4);w.classList.toggle('is-start',t.scrollLeft<=4);w.classList.toggle('is-end',t.scrollLeft>=max-4);
+    }
+    t.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);window.addEventListener('load',upd);upd();
+  });
+})();

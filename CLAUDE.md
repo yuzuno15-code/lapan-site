@@ -34,7 +34,7 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 - **櫛間さんが編集画面から main に直接保存する**。作業前は必ず最新の main を取得してからブランチを切る（古い main から作ると、櫛間さんの変更を上書きする）。本文の構造（クラス名・`lp-cards` の行・`lp-more-wrap`）を変えるときは `site/admin/admin.js` の対象（`TEXT_SEL`・`REP_SEL`・過去のレッスンの並べ直し）も合わせる。
 
 - **ヘッダー・フッター・スマホメニューは全ページに同じ HTML が入っている**（共通部品ではない）。メニューを変えるときは `site/**/*.html` 全部を一括置換する（各ページ2か所：ヘッダーとフッター）。
-- CSS や JS を変えたら、全ページの `style.css?ver=` / `main.js?ver=` の番号を上げる（キャッシュ対策）。今は `2.9.56`。
+- CSS や JS を変えたら、全ページの `style.css?ver=` / `main.js?ver=` の番号を上げる（キャッシュ対策）。今は `2.9.57`。
 - ページ固有の CSS はそのページの `<head>` 内 `<style>` に書く（例：`mocktail` の `#lp-mocktail-css`）。
 - 新しいページは既存ページを複製して `page-content` の中身だけ差し替える。複製元の URL 置換でメニューのリンクまで変えないこと（過去に事故あり）。
 - 文章は原稿どおり。改行位置も勝手に変えない（変えるなら事前に確認）。
@@ -48,11 +48,13 @@ WordPress から書き出した静的 HTML を Cloudflare Workers で公開し�
 - 緑の帯：`wp-block-group alignfull lp-panel`
 - 写真＋文章の2列：`wp-block-columns lp-prof`（講師ページと同じ）
 - 表：`figure.wp-block-table.lp-table`（3列で窮屈な表は `lp-table-stack` を足し、td に `data-label` を付けるとスマホで縦並びになる）
+- 横スクロールする表：`lp-table-plans3`。案内・影・矢印ボタンは main.js が付ける
+- 経歴（講師ページ）：`div.lp-career` > `ol` > `li` > `p.lp-career-year` ＋ `div.lp-career-txt`
 - FAQ：`lp-faq-list` > `details.wp-block-details.lp-faq`
-- アコーディオン（ポリシー2ページ）：`lp-acc-list` > `details.lp-acc` > `summary` > `h2/h3.lp-acc-ttl`（番号は `span.lp-acc-num`）＋ `div.lp-acc-body`。中の小見出しは `p.lp-acc-sub`（番号「1-1」は `data-num`）。2ページとも同じ形にそろえる。最初から開く項目は `open` を付ける（大人：7／こども：3・8・12）。「すべて開く」ボタンは main.js が作る
+- アコーディオン（ポリシー2ページ）：`lp-acc-list` > `details.lp-acc` > `summary` > `h2/h3.lp-acc-ttl`（番号は `span.lp-acc-num`）＋ `div.lp-acc-body`。中の小見出しは `p.lp-acc-sub`（番号「1-1」は `data-num`）。2ページとも同じ形にそろえる。最初から開く項目は `open` を付ける（大人：8／こども：3・8・12）。「※」の行は `p.lp-menu-foot` にする。「すべて開く」ボタンは main.js が作る
 - ボタン：`wp-block-buttons lp-btns`（LINE は `lp-btns-line`）
 - メニューのカード：`lp-menu-grid` > `lp-menu-card`（`lp-menu-img` / `h4.lp-menu-cat` / `p.lp-menu-item`）
-- 注記：`p.lp-menu-foot`（13px・茶色）
+- 注記：`p.lp-menu-foot`（13px・茶色）。「※」で始まる文はサイト全体でこれにそろえる。文章のすぐ下に付くときは `lp-note-in` も足す
 - スライダー：`div.lp-slider` > `lp-slider__track`、`style="--count:枚数"`。画像は2周分並べる（2周目は `aria-hidden="true"`）
 - 色：`--green`（緑）、`--brown`（茶）、角丸 `--radius`
 

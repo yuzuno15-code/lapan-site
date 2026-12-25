@@ -1236,7 +1236,7 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
 .lp-acc-body > .lp-acc-sub + .wp-block-table.lp-table{margin-top:24px}
 .lp-acc-body > .wp-block-table + :not(.lp-acc-sub){margin-top:28px}
 .lp-acc-body > .wp-block-table + p:has(> strong:first-child):not(.lp-acc-sub){margin-top:48px}
-.lp-acc-body > p.lp-menu-foot.lp-menu-foot{margin:12px 0 0 var(--ind)!important;line-height:1.9}
+.lp-acc-body > p.lp-menu-foot.lp-menu-foot{margin:14px 0 0 var(--ind)!important;line-height:1.9}
 .lp-acc-body > .wp-block-table + p.lp-menu-foot.lp-menu-foot{margin-top:24px!important}
 .lp-acc-body > p.lp-menu-foot + p.lp-menu-foot.lp-menu-foot{margin-top:4px!important}
 @media (min-width:600px){.lp-acc-body > .lp-table td:first-child{white-space:nowrap}}
@@ -1255,3 +1255,55 @@ h1,h2,h3,h4,.course__ttl,.cta__ttl,.wp-block-button__link,.btn-line,.more,.lp-mo
   .wp-block-table.lp-table.lp-table-stack tbody tr:last-child > td:not(:last-child){border-bottom:1px solid rgba(58,54,48,.12)}
   .wp-block-table.lp-table.lp-table-stack td[data-label]::before{content:attr(data-label);grid-row:1/99;color:var(--brown);font-size:12.5px;line-height:1.95}
 }
+
+/* ---------- 講師ページ：主な活動実績（タイムライン） ---------- */
+.page-content > .lp-career{max-width:calc(720px + var(--gutter) * 2)}
+.lp-career ol{list-style:none;margin:0;padding:0}
+.lp-career li{position:relative;display:grid;grid-template-columns:9.5em 1fr;column-gap:56px;align-items:baseline;margin:0;padding:0 0 36px}
+.lp-career li:last-child{padding-bottom:0}
+.lp-career li::before{content:"";position:absolute;left:calc(9.5em + 27.5px);top:14px;bottom:-14px;width:1px;background:var(--green);opacity:.5}
+.lp-career li:last-child::before{display:none}
+.lp-career li::after{content:"";position:absolute;left:calc(9.5em + 22px);top:8px;width:12px;height:12px;box-sizing:border-box;border:2px solid var(--green);border-radius:50%;background:#ece3dd}
+.lp-career p{margin:0}
+.lp-career .lp-career-year{font-family:var(--en);font-weight:300;font-size:18px;line-height:28px;letter-spacing:.04em;color:#5d7464;text-align:right;white-space:nowrap}
+.lp-career-txt p{font-size:15px;line-height:28px;letter-spacing:.05em}
+.lp-career-txt p + p{margin-top:12px}
+@media (max-width:599px){
+  .lp-career li{display:block;padding:0 0 30px 30px}
+  .lp-career li::before{left:5.5px}
+  .lp-career li::after{left:0}
+  .lp-career .lp-career-year{text-align:left}
+  .lp-career-txt p{margin-top:4px;font-size:14px;line-height:1.9}
+}
+
+/* ---------- 横スクロールする表の案内（main.js が付ける） ---------- */
+.lp-scroll{position:relative}
+.lp-scroll > .wp-block-table.lp-table{margin:0;padding-inline:0;max-width:none}
+.lp-scroll-hint,.lp-scroll-btn{display:none}
+.lp-scroll.is-scroll .lp-scroll-hint{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;font-size:13px;line-height:1.6;letter-spacing:.06em;color:var(--ink,#3a3630)}
+.lp-scroll-hint svg{flex:none;width:34px;height:18px;color:#5d7464;animation:lp-swipe 1.8s ease-in-out infinite}
+@keyframes lp-swipe{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.lp-scroll-hint svg{animation:none}}
+.lp-scroll-view{position:relative}
+.lp-scroll.is-scroll .lp-scroll-view::after{content:"";position:absolute;right:0;top:0;bottom:10px;width:44px;pointer-events:none;background:linear-gradient(to right,rgba(58,54,48,0),rgba(58,54,48,.28));transition:opacity .3s}
+.lp-scroll.is-end .lp-scroll-view::after{opacity:0}
+.lp-scroll.is-scroll .lp-scroll-btn{position:absolute;z-index:3;top:23px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid #fff;border-radius:50%;background:#5d7464;color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.25);cursor:pointer;transition:opacity .3s,visibility .3s}
+.lp-scroll-btn svg{width:18px;height:18px}
+.lp-scroll-btn--next{right:6px}
+.lp-scroll-btn--prev{left:30px}
+/* 左の列（項目名）を固定する。table の overflow:hidden があると sticky が効かないため外し、角丸はセルに付ける */
+@media (max-width:900px){
+  .lp-scroll .wp-block-table.lp-table.lp-table-plans3 table{overflow:visible;background:none}
+  .lp-scroll .lp-table-plans3 td{background:#f7f3ee}
+  .lp-scroll .lp-table-plans3 thead th:first-child{border-top-left-radius:14px}
+  .lp-scroll .lp-table-plans3 thead th:last-child{border-top-right-radius:14px}
+  .lp-scroll .lp-table-plans3 tbody tr:last-child th{border-bottom-left-radius:14px}
+  .lp-scroll .lp-table-plans3 tbody tr:last-child td:last-child{border-bottom-right-radius:14px}
+  .lp-scroll:not(.is-start) .lp-table-plans3 tr > :first-child{box-shadow:6px 0 10px -4px rgba(58,54,48,.3)}
+}
+.lp-scroll.is-start .lp-scroll-btn--prev,.lp-scroll.is-end .lp-scroll-btn--next{opacity:0;visibility:hidden}
+/* 文章のすぐ下に付く「※」の注記（FAQ・流れのページ） */
+p.lp-menu-foot.lp-note-in.lp-note-in{margin:10px 0 0!important;font-size:13px;line-height:1.9;color:var(--brown)}
+.lp-faq > p:has(+ p.lp-note-in){padding-bottom:0}
+.lp-faq > p.lp-note-in.lp-note-in{padding:0 8px 24px calc(14.5px * 2.2)}
+.lp-faq > p.lp-note-in::before{content:none}
