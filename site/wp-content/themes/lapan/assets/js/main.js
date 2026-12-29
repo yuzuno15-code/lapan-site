@@ -55,8 +55,9 @@
     Array.prototype.slice.call(c.children).forEach(function(el){
       if(el.matches('script,style,.wp-block-spacer')){return;}
       if(el.matches('.lp-line')){add(el,'fx-line');return;}
+      if(el.matches('p:not(.lp-menu-item),ul,ol')){return;} // 文章は動かさない（メニュー名は動かす）
       if(el.matches('.wp-block-group')&&!el.matches('.lp-band,.lp-step,.lp-panel')){mark(el.querySelector(':scope > .wp-block-group__inner-container')||el);return;}
-      if(el.matches('.wp-block-columns')){Array.prototype.slice.call(el.children).forEach(function(col,i){add(col,'fx-up',i);});return;}
+      if(el.matches('.wp-block-columns')){Array.prototype.slice.call(el.children).forEach(function(col,i){if(el.matches('.lp-prof,.lp-flow-step')&&!col.querySelector('img')){return;}add(col,'fx-up',i);});return;}
       if(el.matches('figure.wp-block-image')){add(el,'fx-img');return;}
       add(el,'fx-up');
     });
@@ -66,7 +67,7 @@
   document.querySelectorAll('.page-head__ja,.page-head__title').forEach(function(el){add(el,'fx-up',el.matches('.page-head__ja')?4:0);});
   // 流れのページ：STEPをつなぐ縦線（線が伸びる）
   document.querySelectorAll('.lp-flow-step').forEach(function(el){add(el,'fx-flow');});
-  // 下層ページの本文（読む文章が多いページ＝lp-calm は本文を動かさない）
+  // 下層ページの本文（段落は動かさない。読む文章が多いページ＝lp-calm は本文すべてを動かさない）
   if(!document.body.classList.contains('lp-calm')){document.querySelectorAll('.page-content,.entry__body').forEach(mark);}
   // TOPページ
   document.querySelectorAll('.media__img,.course__img').forEach(function(el){
