@@ -58,6 +58,7 @@
       if(el.matches('p:not(.lp-menu-item),ul,ol')){return;} // 文章は動かさない（メニュー名は動かす）
       if(el.matches('.wp-block-group')&&!el.matches('.lp-band,.lp-step,.lp-panel')){mark(el.querySelector(':scope > .wp-block-group__inner-container')||el);return;}
       if(el.matches('.wp-block-columns')){Array.prototype.slice.call(el.children).forEach(function(col,i){if(el.matches('.lp-prof,.lp-flow-step')&&!col.querySelector('img')){return;}add(col,'fx-up',i);});return;}
+      if(el.matches('.lp-panel')&&el.querySelector('.lp-feat')){el.querySelectorAll('.lp-feat').forEach(function(f){add(f,'fx-up');});return;} // 特徴01〜03：帯は動かさず、特徴ごとに動かす
       if(el.matches('figure.wp-block-image')){add(el,'fx-img');return;}
       add(el,'fx-up');
     });
